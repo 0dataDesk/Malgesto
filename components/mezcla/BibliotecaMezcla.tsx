@@ -79,8 +79,9 @@ function FilaBanda({ v }: { v: Valor }) {
         </span>
         <span className={`${celda} justify-center`} style={{ borderColor: LINEA }}><Curva forma={on ? formaDe(v.curva ?? "") : ""} /></span>
         <span className={`${celda} flex-col items-start justify-center`} style={{ borderColor: LINEA }}>
-          <b>{on ? v.curva : "Apagada"}</b>
+          <span className="flex items-center gap-1"><b>{on ? v.curva : "Apagada"}</b><Estado v={v} /></span>
           {on && v.nota && <span className="text-[10px] font-normal" style={{ color: MUTED }}>{v.nota}</span>}
+          {on && v.auditoria && <span className="text-[10px] font-semibold" style={{ color: v.estado === "ok" ? "oklch(0.45 0.12 150)" : "oklch(0.5 0.14 60)" }}>{v.auditoria}</span>}
         </span>
         <span className={celda} style={{ borderColor: LINEA }}>{on ? v.freq : ""}</span>
         <span className={celda} style={{ borderColor: LINEA }}>{on ? v.gain : ""}</span>
@@ -122,6 +123,20 @@ function gruposDe(valores: Valor[]): { seccion: string; items: Valor[] }[] {
   return out;
 }
 
+function Estado({ v }: { v: Valor }) {
+  if (!v.estado) return null;
+  const ok = v.estado === "ok";
+  return (
+    <span
+      title={ok ? "Auditado: bien" : "Por revisar"}
+      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-extrabold"
+      style={{ background: ok ? "oklch(0.88 0.08 150)" : "oklch(0.88 0.12 75)", color: INK }}
+    >
+      {ok ? "✓" : "!"}
+    </span>
+  );
+}
+
 function ControlFila({ v }: { v: Valor }) {
   const encendido = /^(encendido|on)/i.test(v.valor);
   return (
@@ -141,7 +156,9 @@ function ControlFila({ v }: { v: Valor }) {
         <span className="font-semibold" style={{ color: INK }}>{v.valor}</span>
       )}
       {v.sugerido && v.sugerido !== v.valor && <span className="text-[11px]" style={{ color: "oklch(0.5 0.14 150)" }}>sugerido: {v.sugerido}</span>}
+      <Estado v={v} />
       {v.nota && <span className="basis-full pl-[100px] text-[10px]" style={{ color: MUTED }}>{v.nota}</span>}
+      {v.auditoria && <span className="basis-full pl-[100px] text-[10px] font-semibold" style={{ color: v.estado === "ok" ? "oklch(0.45 0.12 150)" : "oklch(0.5 0.14 60)" }}>{v.auditoria}</span>}
     </div>
   );
 }
