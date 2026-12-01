@@ -177,10 +177,7 @@ function ColumnaPista({ p }: { p: PistaMezcla }) {
     <div className="min-w-[300px] max-w-[520px] flex-1 space-y-2">
       <div className="rounded-xl px-3 py-2" style={{ background: p.color }}>
         <div className="text-[14px] font-extrabold" style={{ color: "oklch(0.2 0.03 262)" }}>{p.nombre}</div>
-        <div className="text-[10px] font-semibold" style={{ color: "oklch(0.3 0.03 262)" }}>{p.tipo !== "pista" ? p.tipo + " · " : ""}Paneo {p.paneo || "—"}</div>
-        <div className="text-[10px] font-semibold" style={{ color: "oklch(0.3 0.03 262)" }}>
-          Envíos: {p.envios.length === 0 ? "—" : p.envios[0].retorno === "Ninguno" ? "sin envíos" : p.envios.map((x) => `${x.retorno} ${x.nivel}`).join(" · ")}
-        </div>
+        <div className="text-[10px] font-semibold" style={{ color: "oklch(0.3 0.03 262)" }}>{p.tipo !== "pista" ? p.tipo : "pista"}</div>
       </div>
       {p.notas && <p className="px-1 text-[11px] leading-snug" style={{ color: MUTED }}>{p.notas}</p>}
       {p.cadena.length === 0 && <p className="px-1 text-[12px]" style={{ color: MUTED }}>Sin plugs todavía.</p>}
@@ -190,6 +187,11 @@ function ColumnaPista({ p }: { p: PistaMezcla }) {
           <TarjetaPlug e={e} />
         </div>
       ))}
+      <div className="rounded-xl px-3 py-2 text-[12px]" style={{ background: "oklch(0.99 0.006 85)", border: `1px solid ${LINEA}` }}>
+        <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: MUTED }}>Paneo y envíos</div>
+        <div className="flex gap-2"><span className="w-[92px] shrink-0" style={{ color: MUTED }}>Paneo</span><span className="font-semibold" style={{ color: INK }}>{p.paneo || "—"}</span></div>
+        <div className="flex gap-2"><span className="w-[92px] shrink-0" style={{ color: MUTED }}>Envíos</span><span className="font-semibold" style={{ color: INK }}>{p.envios.length === 0 ? "—" : p.envios[0].retorno === "Ninguno" ? "Sin envíos" : p.envios.map((x) => `${x.retorno} ${x.nivel}`).join(" · ")}</span></div>
+      </div>
     </div>
   );
 }
