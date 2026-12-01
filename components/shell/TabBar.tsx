@@ -160,6 +160,15 @@ function IconoMusical() {
   );
 }
 
+function IconoMezcla() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 4v16M12 4v16M18 4v16" />
+      <path d="M4 9h4M10 15h4M16 8h4" />
+    </svg>
+  );
+}
+
 // Brief "Menú de vistas: acordeón flotante": la etiqueta + ícono de la vista
 // activa quedan en el trigger del acordeón, colapsado por default -- mismo
 // criterio de interacción que los demás acordeones de la app (ej.
@@ -171,6 +180,7 @@ const ETIQUETA_VISTA: Record<string, string> = {
   canciones: "Canciones",
   lirico: "Lírico",
   musical: "Musical",
+  mezcla: "Mezcla",
   setlist: "Set List",
   seteos: "Seteos",
   finanzas: "Finanzas",
@@ -208,7 +218,7 @@ export function TabBar({
   mostrarStagePlot = true,
   mostrarPresskit = true,
 }: {
-  activa: "calendario" | "canciones" | "lirico" | "musical" | "setlist" | "seteos" | "finanzas" | "stage_plot" | "presskit";
+  activa: "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "finanzas" | "stage_plot" | "presskit";
   userEmail?: string;
   esSuperadmin?: boolean;
   mostrarCanciones?: boolean;
@@ -273,6 +283,11 @@ export function TabBar({
         {mostrarCanciones && (
           <NavBoton href="/musical" activo={activa === "musical"} label="Musical">
             <IconoMusical />
+          </NavBoton>
+        )}
+        {mostrarCanciones && (
+          <NavBoton href="/mezcla" activo={activa === "mezcla"} label="Mezcla">
+            <IconoMezcla />
           </NavBoton>
         )}
         {mostrarSetlist && (
