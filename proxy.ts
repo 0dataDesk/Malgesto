@@ -14,7 +14,7 @@ export const config = {
   matcher: [
     "/inicio", "/inicio/:path*",
     "/canciones", "/canciones/:path*",
-    "/musical", "/musical/:path*", "/lirico", "/lirico/:path*",
+    "/musical", "/musical/:path*", "/mezcla", "/mezcla/:path*", "/lirico", "/lirico/:path*",
     "/set-list", "/set-list/:path*",
     "/seteos", "/seteos/:path*",
     "/gestion", "/gestion/:path*",
