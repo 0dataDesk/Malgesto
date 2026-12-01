@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { CancionMezcla, Eslabon, PistaMezcla } from "@/lib/mezclaData";
+import type { CancionMezcla, Eslabon, PistaMezcla, Valor } from "@/lib/mezclaData";
 
 // Biblioteca de mezcla: ver una pista (su cadena de plugs) o varias lado a lado, o comparar un mismo plug entre pistas.
 const INK = "oklch(0.24 0.044 262)";
@@ -19,6 +19,38 @@ function Insignia({ origen }: { origen: string }) {
   return <span className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide" style={{ background: o.fondo, color: INK }}>{o.texto}</span>;
 }
 
+function gruposDe(valores: Valor[]): { seccion: string; items: Valor[] }[] {
+  const out: { seccion: string; items: Valor[] }[] = [];
+  valores.forEach((v) => {
+    const sec = v.seccion ?? "";
+    let g = out.find((x) => x.seccion === sec);
+    if (!g) {
+      g = { seccion: sec, items: [] };
+      out.push(g);
+    }
+    g.items.push(v);
+  });
+  return out;
+}
+
+function ControlFila({ v }: { v: Valor }) {
+  const encendido = /^(encendido|on)/i.test(v.valor);
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 text-[12px]">
+      <span className="w-[110px] shrink-0" style={{ color: MUTED }}>{v.control}</span>
+      {v.tipo === "boton" ? (
+        <span className="rounded px-2 py-0.5 text-[11px] font-bold" style={{ background: encendido ? "oklch(0.8 0.15 75)" : "oklch(0.93 0.01 85)", color: INK }}>{v.valor}</span>
+      ) : v.tipo === "lista" ? (
+        <span className="rounded px-2 py-0.5 text-[11px] font-semibold" style={{ border: `1px solid ${LINEA}`, color: INK }}>{v.valor} ▾</span>
+      ) : (
+        <span className="font-semibold" style={{ color: INK }}>{v.valor}</span>
+      )}
+      {v.sugerido && v.sugerido !== v.valor && <span className="text-[11px]" style={{ color: "oklch(0.5 0.14 150)" }}>sugerido: {v.sugerido}</span>}
+      {v.nota && <span className="basis-full pl-[118px] text-[10px]" style={{ color: MUTED }}>{v.nota}</span>}
+    </div>
+  );
+}
+
 function TarjetaPlug({ e }: { e: Eslabon }) {
   return (
     <div className="rounded-xl p-3" style={{ background: "oklch(0.99 0.006 85)", border: `1px solid ${LINEA}`, opacity: e.activo ? 1 : 0.55 }}>
@@ -27,16 +59,16 @@ function TarjetaPlug({ e }: { e: Eslabon }) {
         <Insignia origen={e.plug.origen} />
         {!e.activo && <span className="text-[9px] font-bold uppercase" style={{ color: MUTED }}>apagado</span>}
       </div>
-      {e.valores.length > 0 && (
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
-          {e.valores.map((v, i) => (
-            <div key={i} className="contents">
-              <dt style={{ color: MUTED }}>{v.control}</dt>
-              <dd className="font-semibold" style={{ color: INK }}>{v.valor}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {gruposDe(e.valores).map((g) => (
+        <div key={g.seccion} className="mt-2">
+          {g.seccion && <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: MUTED }}>{g.seccion}</div>}
+          <div className="space-y-1">
+            {g.items.map((v, i) => (
+              <ControlFila key={i} v={v} />
+            ))}
+          </div>
+        </div>
+      ))}
       {e.notas && <p className="mt-2 text-[11px] leading-snug" style={{ color: MUTED }}>{e.notas}</p>}
     </div>
   );
