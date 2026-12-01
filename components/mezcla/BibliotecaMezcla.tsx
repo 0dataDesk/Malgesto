@@ -51,7 +51,7 @@ function Curva({ forma, color = INK }: { forma: string; color?: string }) {
   );
 }
 
-const COLS = "34px 40px minmax(70px,1fr) 62px 58px 40px";
+const COLS = "30px 46px minmax(0,1fr) 62px 56px 40px";
 
 function EncabezadoBandas() {
   const th = "border-l px-1.5 py-1 font-mono text-[9px] uppercase tracking-wide";
@@ -77,13 +77,15 @@ function FilaBanda({ v }: { v: Valor }) {
           <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: v.activa !== false && v.curva !== "—" ? "oklch(0.8 0.15 75)" : "oklch(0.93 0.01 85)", border: `1px solid ${LINEA}` }} />
           {v.control.replace("Banda ", "")}
         </span>
-        <span className={celda} style={{ borderColor: LINEA }}><Curva forma={on ? formaDe(v.curva ?? "") : ""} /></span>
-        <span className={`${celda} font-bold`} style={{ borderColor: LINEA }}>{on ? v.curva : "Apagada"}</span>
+        <span className={`${celda} justify-center`} style={{ borderColor: LINEA }}><Curva forma={on ? formaDe(v.curva ?? "") : ""} /></span>
+        <span className={`${celda} flex-col items-start justify-center`} style={{ borderColor: LINEA }}>
+          <b>{on ? v.curva : "Apagada"}</b>
+          {on && v.nota && <span className="text-[10px] font-normal" style={{ color: MUTED }}>{v.nota}</span>}
+        </span>
         <span className={celda} style={{ borderColor: LINEA }}>{on ? v.freq : ""}</span>
         <span className={celda} style={{ borderColor: LINEA }}>{on ? v.gain : ""}</span>
         <span className={celda} style={{ borderColor: LINEA }}>{on ? v.q : ""}</span>
       </div>
-      {v.nota && <div className="px-1.5 pb-1 text-[10px]" style={{ color: MUTED }}>{v.nota}</div>}
     </div>
   );
 }
@@ -124,16 +126,22 @@ function ControlFila({ v }: { v: Valor }) {
   const encendido = /^(encendido|on)/i.test(v.valor);
   return (
     <div className="flex flex-wrap items-center gap-x-2 text-[12px]">
-      <span className="w-[110px] shrink-0" style={{ color: MUTED }}>{v.control}</span>
+      <span className="w-[92px] shrink-0" style={{ color: MUTED }}>{v.control}</span>
       {v.tipo === "boton" ? (
         <span className="rounded px-2 py-0.5 text-[11px] font-bold" style={{ background: encendido ? "oklch(0.8 0.15 75)" : "oklch(0.93 0.01 85)", color: INK }}>{v.valor}</span>
+      ) : v.tipo === "grupo" ? (
+        <span className="flex gap-1">
+          {(v.opciones ?? [v.valor]).map((o) => (
+            <span key={o} className="rounded px-1.5 py-0.5 text-[11px] font-bold" style={{ background: o === v.valor ? "oklch(0.8 0.15 75)" : "oklch(0.93 0.01 85)", color: INK }}>{o}</span>
+          ))}
+        </span>
       ) : v.tipo === "lista" ? (
         <span className="rounded px-2 py-0.5 text-[11px] font-semibold" style={{ border: `1px solid ${LINEA}`, color: INK }}>{v.valor} ▾</span>
       ) : (
         <span className="font-semibold" style={{ color: INK }}>{v.valor}</span>
       )}
       {v.sugerido && v.sugerido !== v.valor && <span className="text-[11px]" style={{ color: "oklch(0.5 0.14 150)" }}>sugerido: {v.sugerido}</span>}
-      {v.nota && <span className="basis-full pl-[118px] text-[10px]" style={{ color: MUTED }}>{v.nota}</span>}
+      {v.nota && <span className="basis-full pl-[100px] text-[10px]" style={{ color: MUTED }}>{v.nota}</span>}
     </div>
   );
 }
@@ -149,7 +157,7 @@ function TarjetaPlug({ e }: { e: Eslabon }) {
       {gruposDe(e.valores).map((g) => (
         <div key={g.seccion} className="mt-2">
           {g.seccion && <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: MUTED }}>{g.seccion}</div>}
-          <div className={g.items[0]?.tipo === "banda" ? "rounded-lg border" : "space-y-1"} style={g.items[0]?.tipo === "banda" ? { borderColor: LINEA } : undefined}>
+          <div className={g.items[0]?.tipo === "banda" ? "rounded-lg border" : "grid grid-cols-1 gap-x-4 gap-y-1 min-[560px]:grid-cols-2"} style={g.items[0]?.tipo === "banda" ? { borderColor: LINEA } : undefined}>
             {g.items[0]?.tipo === "banda" && <EncabezadoBandas />}
             {g.items.map((v, i) => (v.tipo === "banda" ? <FilaBanda key={i} v={v} /> : <ControlFila key={i} v={v} />))}
           </div>
@@ -163,7 +171,7 @@ function TarjetaPlug({ e }: { e: Eslabon }) {
 
 function ColumnaPista({ p }: { p: PistaMezcla }) {
   return (
-    <div className="min-w-[250px] flex-1 space-y-2">
+    <div className="min-w-[300px] max-w-[520px] flex-1 space-y-2">
       <div className="rounded-xl px-3 py-2" style={{ background: p.color }}>
         <div className="text-[14px] font-extrabold" style={{ color: "oklch(0.2 0.03 262)" }}>{p.nombre}</div>
         <div className="text-[10px] font-semibold" style={{ color: "oklch(0.3 0.03 262)" }}>{p.tipo !== "pista" ? p.tipo + " · " : ""}paneo {p.paneo || "—"}</div>
