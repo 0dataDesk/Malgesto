@@ -7,7 +7,7 @@ export type Valor = { control: string; valor: string; nota?: string; seccion?: s
 export type CurvaEq = { live: string; es: string; forma: string; que: string };
 export type PlugRef = { id: string; nombre: string; origen: string; tipo: string; controles?: { control: string; descripcion?: string; opciones?: unknown }[] };
 export type Eslabon = { id: string; orden: number; activo: boolean; valores: Valor[]; notas: string; plug: PlugRef };
-export type PistaMezcla = { id: string; busId: string | null; orden: number; nombre: string; tipo: string; color: string; paneo: string; notas: string; cadena: Eslabon[] };
+export type PistaMezcla = { id: string; busId: string | null; orden: number; nombre: string; tipo: string; color: string; paneo: string; envios: { retorno: string; nivel: string }[]; notas: string; cadena: Eslabon[] };
 export type CancionMezcla = { id: string; nombre: string; notas: string; artistaNombre: string; pistas: PistaMezcla[] };
 export type ArtistaMezcla = { id: string; nombre: string; notas: string; canciones: { id: string; nombre: string }[] };
 
@@ -28,7 +28,7 @@ export async function obtenerCancion(cancionId: string): Promise<CancionMezcla |
   if (error) throw new Error(error.message);
   if (!can) return null;
   const { data: art } = await db.from("mezcla_artistas").select("nombre").eq("id", can.artista_id).maybeSingle();
-  const { data: pistas, error: e2 } = await db.from("mezcla_pistas").select("id, bus_id, orden, nombre, tipo, color, paneo, notas").eq("cancion_id", cancionId).order("orden");
+  const { data: pistas, error: e2 } = await db.from("mezcla_pistas").select("id, bus_id, orden, nombre, tipo, color, paneo, envios, notas").eq("cancion_id", cancionId).order("orden");
   if (e2) throw new Error(e2.message);
   const pids = (pistas ?? []).map((p) => p.id);
   const { data: cad, error: e3 } = pids.length
@@ -48,6 +48,7 @@ export async function obtenerCancion(cancionId: string): Promise<CancionMezcla |
       tipo: p.tipo,
       color: p.color,
       paneo: p.paneo,
+      envios: (p.envios ?? []) as { retorno: string; nivel: string }[],
       notas: p.notas,
       cadena: (cad ?? [])
         .filter((e) => e.pista_id === p.id)
