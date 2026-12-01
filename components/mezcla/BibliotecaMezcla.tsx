@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { CancionMezcla, Eslabon, PistaMezcla, Valor } from "@/lib/mezclaData";
+import type { CancionMezcla, CurvaEq, Eslabon, PistaMezcla, Valor } from "@/lib/mezclaData";
 
 // Biblioteca de mezcla: ver una pista (su cadena de plugs) o varias lado a lado, o comparar un mismo plug entre pistas.
 const INK = "oklch(0.24 0.044 262)";
@@ -17,6 +17,80 @@ const ORIGEN: Record<string, { texto: string; fondo: string }> = {
 function Insignia({ origen }: { origen: string }) {
   const o = ORIGEN[origen] ?? ORIGEN.otro;
   return <span className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide" style={{ background: o.fondo, color: INK }}>{o.texto}</span>;
+}
+
+const FORMAS: Record<string, string> = {
+  pa48: "M0 14 L11 14 L13 4 L36 4",
+  pa12: "M0 14 C8 14 12 4 22 4 L36 4",
+  ls: "M0 4 L9 4 C15 4 17 10 24 10 L36 10",
+  bell: "M0 10 L8 10 C14 10 14 3 18 3 C22 3 22 10 28 10 L36 10",
+  notch: "M0 6 L8 6 C14 6 14 14 18 14 C22 14 22 6 28 6 L36 6",
+  hs: "M0 10 L12 10 C19 10 21 4 27 4 L36 4",
+  pb12: "M0 4 C14 4 24 14 36 14",
+  pb48: "M0 4 L23 4 L25 14 L36 14",
+};
+
+function formaDe(curva: string): string {
+  const c = curva.toLowerCase();
+  if (c.startsWith("pasa-altos")) return c.includes("12") ? "pa12" : "pa48";
+  if (c.startsWith("pasa-bajos")) return c.includes("12") ? "pb12" : "pb48";
+  if (c.includes("shelf de graves")) return "ls";
+  if (c.includes("shelf de agudos")) return "hs";
+  if (c.includes("notch")) return "notch";
+  if (c.includes("campana")) return "bell";
+  return "";
+}
+
+function Curva({ forma, color = INK }: { forma: string; color?: string }) {
+  if (!FORMAS[forma]) return <span className="inline-block h-4 w-9" />;
+  return (
+    <svg width="36" height="16" viewBox="0 0 36 16" fill="none" aria-hidden="true" className="shrink-0">
+      <line x1="0" y1="9" x2="36" y2="9" stroke={LINEA} strokeWidth="1" />
+      <path d={FORMAS[forma]} stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function FilaBanda({ v }: { v: Valor }) {
+  const on = v.activa !== false;
+  return (
+    <div className="grid grid-cols-[62px_38px_1fr] items-center gap-x-2 border-t py-1 text-[11px]" style={{ borderColor: LINEA, opacity: on ? 1 : 0.45 }}>
+      <span className="flex items-center gap-1.5 font-semibold" style={{ color: MUTED }}>
+        <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: on ? "oklch(0.8 0.15 75)" : "oklch(0.93 0.01 85)", border: `1px solid ${LINEA}` }} />
+        {v.control.replace("Banda ", "B")}
+      </span>
+      <Curva forma={on ? formaDe(v.curva ?? "") : ""} />
+      <span style={{ color: INK }}>
+        {on || v.curva !== "—" ? (
+          <>
+            <b>{v.curva}</b> · {v.freq}
+            {v.gain && v.gain !== "—" ? ` · ${v.gain}` : ""}
+            {v.q && v.q !== "—" ? ` · Q ${v.q}` : ""}
+          </>
+        ) : (
+          "Apagada"
+        )}
+      </span>
+    </div>
+  );
+}
+
+function LeyendaCurvas({ plug }: { plug: Eslabon["plug"] }) {
+  const curvas = (plug.controles?.find((c) => c.control === "Curvas")?.opciones ?? []) as CurvaEq[];
+  if (curvas.length === 0) return null;
+  return (
+    <details className="mt-2 text-[11px]">
+      <summary className="cursor-pointer font-bold" style={{ color: MUTED }}>Curvas del EQ (de arriba a abajo en el menú)</summary>
+      <div className="mt-1 space-y-1">
+        {curvas.map((c) => (
+          <div key={c.live} className="flex items-center gap-2">
+            <Curva forma={c.forma} />
+            <span style={{ color: INK }}><b>{c.es}</b> <span style={{ color: MUTED }}>({c.live})</span> · {c.que}</span>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
 }
 
 function gruposDe(valores: Valor[]): { seccion: string; items: Valor[] }[] {
@@ -63,12 +137,11 @@ function TarjetaPlug({ e }: { e: Eslabon }) {
         <div key={g.seccion} className="mt-2">
           {g.seccion && <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: MUTED }}>{g.seccion}</div>}
           <div className="space-y-1">
-            {g.items.map((v, i) => (
-              <ControlFila key={i} v={v} />
-            ))}
+            {g.items.map((v, i) => (v.tipo === "banda" ? <FilaBanda key={i} v={v} /> : <ControlFila key={i} v={v} />))}
           </div>
         </div>
       ))}
+      {e.plug.nombre === "EQ Eight" && <LeyendaCurvas plug={e.plug} />}
       {e.notas && <p className="mt-2 text-[11px] leading-snug" style={{ color: MUTED }}>{e.notas}</p>}
     </div>
   );
