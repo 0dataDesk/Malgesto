@@ -51,26 +51,39 @@ function Curva({ forma, color = INK }: { forma: string; color?: string }) {
   );
 }
 
-function FilaBanda({ v }: { v: Valor }) {
-  const on = v.activa !== false;
+const COLS = "34px 40px minmax(70px,1fr) 62px 58px 40px";
+
+function EncabezadoBandas() {
+  const th = "border-l px-1.5 py-1 font-mono text-[9px] uppercase tracking-wide";
   return (
-    <div className="grid grid-cols-[62px_38px_1fr] items-center gap-x-2 border-t py-1 text-[11px]" style={{ borderColor: LINEA, opacity: on ? 1 : 0.45 }}>
-      <span className="flex items-center gap-1.5 font-semibold" style={{ color: MUTED }}>
-        <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: on ? "oklch(0.8 0.15 75)" : "oklch(0.93 0.01 85)", border: `1px solid ${LINEA}` }} />
-        {v.control.replace("Banda ", "B")}
-      </span>
-      <Curva forma={on ? formaDe(v.curva ?? "") : ""} />
-      <span style={{ color: INK }}>
-        {on || v.curva !== "—" ? (
-          <>
-            <b>{v.curva}</b> · {v.freq}
-            {v.gain && v.gain !== "—" ? ` · ${v.gain}` : ""}
-            {v.q && v.q !== "—" ? ` · Q ${v.q}` : ""}
-          </>
-        ) : (
-          "Apagada"
-        )}
-      </span>
+    <div className="grid border-b text-left" style={{ gridTemplateColumns: COLS, borderColor: LINEA, color: MUTED }}>
+      <span className="px-1.5 py-1 font-mono text-[9px] uppercase tracking-wide">Bnd</span>
+      <span className={th} style={{ borderColor: LINEA }}>Forma</span>
+      <span className={th} style={{ borderColor: LINEA }}>Curva</span>
+      <span className={th} style={{ borderColor: LINEA }}>Freq</span>
+      <span className={th} style={{ borderColor: LINEA }}>Gain</span>
+      <span className={th} style={{ borderColor: LINEA }}>Q</span>
+    </div>
+  );
+}
+
+function FilaBanda({ v }: { v: Valor }) {
+  const on = v.activa !== false && v.curva !== "—";
+  const celda = "flex items-center border-l px-1.5 py-1";
+  return (
+    <div className="border-b" style={{ borderColor: LINEA, opacity: on ? 1 : 0.4 }}>
+      <div className="grid text-[11px]" style={{ gridTemplateColumns: COLS, color: INK }}>
+        <span className="flex items-center gap-1 px-1.5 py-1 font-semibold" style={{ color: MUTED }}>
+          <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: v.activa !== false && v.curva !== "—" ? "oklch(0.8 0.15 75)" : "oklch(0.93 0.01 85)", border: `1px solid ${LINEA}` }} />
+          {v.control.replace("Banda ", "")}
+        </span>
+        <span className={celda} style={{ borderColor: LINEA }}><Curva forma={on ? formaDe(v.curva ?? "") : ""} /></span>
+        <span className={`${celda} font-bold`} style={{ borderColor: LINEA }}>{on ? v.curva : "Apagada"}</span>
+        <span className={celda} style={{ borderColor: LINEA }}>{on ? v.freq : ""}</span>
+        <span className={celda} style={{ borderColor: LINEA }}>{on ? v.gain : ""}</span>
+        <span className={celda} style={{ borderColor: LINEA }}>{on ? v.q : ""}</span>
+      </div>
+      {v.nota && <div className="px-1.5 pb-1 text-[10px]" style={{ color: MUTED }}>{v.nota}</div>}
     </div>
   );
 }
@@ -136,7 +149,8 @@ function TarjetaPlug({ e }: { e: Eslabon }) {
       {gruposDe(e.valores).map((g) => (
         <div key={g.seccion} className="mt-2">
           {g.seccion && <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: MUTED }}>{g.seccion}</div>}
-          <div className="space-y-1">
+          <div className={g.items[0]?.tipo === "banda" ? "rounded-lg border" : "space-y-1"} style={g.items[0]?.tipo === "banda" ? { borderColor: LINEA } : undefined}>
+            {g.items[0]?.tipo === "banda" && <EncabezadoBandas />}
             {g.items.map((v, i) => (v.tipo === "banda" ? <FilaBanda key={i} v={v} /> : <ControlFila key={i} v={v} />))}
           </div>
         </div>
