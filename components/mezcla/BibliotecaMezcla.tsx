@@ -177,7 +177,10 @@ function ColumnaPista({ p }: { p: PistaMezcla }) {
     <div className="min-w-[300px] max-w-[520px] flex-1 space-y-2">
       <div className="rounded-xl px-3 py-2" style={{ background: p.color }}>
         <div className="text-[14px] font-extrabold" style={{ color: "oklch(0.2 0.03 262)" }}>{p.nombre}</div>
-        <div className="text-[10px] font-semibold" style={{ color: "oklch(0.3 0.03 262)" }}>{p.tipo !== "pista" ? p.tipo + " · " : ""}paneo {p.paneo || "—"}</div>
+        <div className="text-[10px] font-semibold" style={{ color: "oklch(0.3 0.03 262)" }}>{p.tipo !== "pista" ? p.tipo + " · " : ""}Paneo {p.paneo || "—"}</div>
+        <div className="text-[10px] font-semibold" style={{ color: "oklch(0.3 0.03 262)" }}>
+          Envíos: {p.envios.length === 0 ? "—" : p.envios[0].retorno === "Ninguno" ? "sin envíos" : p.envios.map((x) => `${x.retorno} ${x.nivel}`).join(" · ")}
+        </div>
       </div>
       {p.notas && <p className="px-1 text-[11px] leading-snug" style={{ color: MUTED }}>{p.notas}</p>}
       {p.cadena.length === 0 && <p className="px-1 text-[12px]" style={{ color: MUTED }}>Sin plugs todavía.</p>}
