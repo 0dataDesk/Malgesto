@@ -3,7 +3,7 @@ import { supabaseMalgesto } from "@/lib/supabase/malgesto";
 
 // Biblioteca de mezcla (memoria de WaveFactory): artista > canción > pista > cadena > plug.
 // Solo consulta: lo capturan las conversaciones de Cosmo (RLS sin políticas; este módulo usa service role).
-export type Valor = { control: string; valor: string; nota?: string; seccion?: string; tipo?: "boton" | "lista" | "perilla" | "valor" | "banda" | "grupo"; activa?: boolean; curva?: string; freq?: string; gain?: string; q?: string; sugerido?: string; opciones?: string[] };
+export type Valor = { control: string; valor: string; nota?: string; seccion?: string; tipo?: "boton" | "lista" | "perilla" | "valor" | "banda" | "grupo"; activa?: boolean; curva?: string; freq?: string; gain?: string; q?: string; sugerido?: string; estado?: "ok" | "revisar"; auditoria?: string; opciones?: string[] };
 export type CurvaEq = { live: string; es: string; forma: string; que: string };
 export type PlugRef = { id: string; nombre: string; origen: string; tipo: string; controles?: { control: string; descripcion?: string; opciones?: unknown }[] };
 export type Eslabon = { id: string; orden: number; activo: boolean; valores: Valor[]; notas: string; plug: PlugRef };
