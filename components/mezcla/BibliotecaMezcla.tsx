@@ -148,12 +148,14 @@ function ControlFila({ v }: { v: Valor }) {
 
 function TarjetaPlug({ e }: { e: Eslabon }) {
   return (
-    <div className="rounded-xl p-3" style={{ background: "oklch(0.99 0.006 85)", border: `1px solid ${LINEA}`, opacity: e.activo ? 1 : 0.55 }}>
-      <div className="flex items-center gap-2">
+    <details className="group rounded-xl" style={{ background: "oklch(0.99 0.006 85)", border: `1px solid ${LINEA}`, opacity: e.activo ? 1 : 0.55 }}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 p-3 [&::-webkit-details-marker]:hidden">
         <span className="text-[13px] font-extrabold" style={{ color: INK }}>{e.plug.nombre}</span>
         <Insignia origen={e.plug.origen} />
         {!e.activo && <span className="text-[9px] font-bold uppercase" style={{ color: MUTED }}>apagado</span>}
-      </div>
+        <span className="ml-auto text-[11px] transition-transform group-open:rotate-180" style={{ color: MUTED }}>▾</span>
+      </summary>
+      <div className="px-3 pb-3">
       {gruposDe(e.valores).map((g) => (
         <div key={g.seccion} className="mt-2">
           {g.seccion && <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: MUTED }}>{g.seccion}</div>}
@@ -165,7 +167,8 @@ function TarjetaPlug({ e }: { e: Eslabon }) {
       ))}
       {e.plug.nombre === "EQ Eight" && <LeyendaCurvas plug={e.plug} />}
       {e.notas && <p className="mt-2 text-[11px] leading-snug" style={{ color: MUTED }}>{e.notas}</p>}
-    </div>
+      </div>
+    </details>
   );
 }
 
