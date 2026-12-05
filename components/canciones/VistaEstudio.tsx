@@ -1152,7 +1152,7 @@ export function VistaEstudio({
 
         {/* Derecha: mástil, todos los acordes y círculo */}
         <aside className="order-3 flex min-h-0 flex-col" style={{ borderLeft: `1px solid ${LINE}`, background: BG }}>
-          <div ref={panelRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
+          <div ref={panelRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3" style={{ scrollbarGutter: "stable" }}>
           {actual && grado ? (
             <>
               <section style={{ border: `1px solid ${LINE}`, background: CARD, borderRadius: 16, padding: "10px 12px" }}>
