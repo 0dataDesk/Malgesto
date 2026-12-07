@@ -13,3 +13,12 @@ Memoria de mezcla: **artista > canción > pista > cadena > plug**, con el valor 
 
 ## Pendiente
 Pasar la documentación general de plugs (`musica/instrumentos/*.md` de Cosmos) a `plugs_catalogo.controles` para no tenerla en dos lugares.
+
+## Campos de `valores` (jsonb de `mezcla_cadena`)
+Cada elemento: `seccion`, `control`, `valor`, `tipo` y, opcionales, `estado` (`ok` o `revisar`), `auditoria`, `nota`, `opciones`, `sugerido`.
+- **Tipos:** `boton` (encendido o apagado), `lista` (menú), `perilla`, `valor`, `grupo` (botones excluyentes con `opciones`) y `banda` (EQ Eight: `activa`, `curva`, `freq`, `gain`, `q`).
+- La vista agrupa por `seccion`, dibuja la curva de cada banda del EQ y muestra cada plug como acordeón cerrado.
+- `mezcla_pistas.envios`: `[{retorno, nivel}]`; un solo elemento con retorno «Ninguno» = confirmado sin envíos. `tipo` de pista: `pista`, `bus` o `retorno`; `bus_id` anida pistas (sub-buses incluidos).
+
+## Contenido
+Canción «Un humano + turbo» (Min III): 27 pistas y 81 plugs (batería, bajo, guitarras con sub-buses Clean y GSolo, teclado, voz y coro, ambiente y retornos A Reverb y B Slapback). Para retomar: `orbita/encargos/retomar-mezcla-min-iii.md` del repo Cosmos.
