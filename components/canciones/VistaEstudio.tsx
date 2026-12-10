@@ -21,6 +21,7 @@ import {
   type Forma,
   type NombreInstrumento,
 } from "@/lib/estudioInstrumentos";
+import { Afinador } from "@/components/afinador/Afinador";
 import { transponerNota, gradoEnTonalidad, etiquetaCirculo, centroTonal } from "@/lib/estudioArmonia";
 
 // Modo Estudio (escritorio). Arriba: cabecera y línea de tiempo de la canción.
@@ -336,6 +337,16 @@ function Titulo({ children }: { children: React.ReactNode }) {
 
 const PREF = "malgesto-estudio";
 const PREF_VAR = "malgesto-estudio-variantes";
+const PREF_BLOQUES = "malgesto-estudio-bloques";
+// Bloques de la vista de canción que se pueden mostrar u ocultar. El reproductor no está aquí: siempre va fijo.
+type NombreBloqueEstudio = "desfile" | "letra" | "acordes" | "afinador";
+const BLOQUES_ESTUDIO: { id: NombreBloqueEstudio; etiqueta: string; ayuda: string }[] = [
+  { id: "desfile", etiqueta: "Desfile de acordes", ayuda: "El acorde que toca y los que siguen" },
+  { id: "letra", etiqueta: "Letra", ayuda: "La letra con los acordes" },
+  { id: "acordes", etiqueta: "Lista de acordes", ayuda: "Todos los acordes de la canción" },
+  { id: "afinador", etiqueta: "Afinador", ayuda: "Afinar con el micrófono" },
+];
+const BLOQUES_INICIALES: Record<NombreBloqueEstudio, boolean> = { desfile: true, letra: true, acordes: true, afinador: false };
 // Anchos posibles de cada recuadro de acorde (de grande a chico); el Estudio elige el mayor con el que caben todos.
 const LADOS_ACORDE = [184, 160, 140, 122, 108, 96, 84, 74];
 // Alto aproximado de una tarjeta de acorde del panel según su lado.
@@ -386,6 +397,7 @@ export function VistaEstudio({
   const [afinId, setAfinId] = useState("estandar");
   const [idx, setIdx] = useState(0);
   const [variantes, setVariantes] = useState<Record<string, number>>({});
+  const [bloques, setBloques] = useState<Record<NombreBloqueEstudio, boolean>>(BLOQUES_INICIALES);
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({});
   const [filtro, setFiltro] = useState<string[]>([]);
   const [reproduciendo, setReproduciendo] = useState(false);
@@ -410,6 +422,7 @@ export function VistaEstudio({
         if (INSTRUMENTOS_ESTUDIO[g.instrumento].afinaciones.some((a) => a.id === g.afinId)) setAfinId(g.afinId as string);
       }
       setVariantes(leer(PREF_VAR, {}));
+      setBloques({ ...BLOQUES_INICIALES, ...leer<Partial<Record<NombreBloqueEstudio, boolean>>>(PREF_BLOQUES, {}) });
       setAdelanto(leer<number>(PREF_ADELANTO + cancion.id, 400));
       prefsLeidas.current = true;
     }, 0);
@@ -418,6 +431,9 @@ export function VistaEstudio({
   useEffect(() => {
     if (prefsLeidas.current) guardar(PREF, { instrumento, afinId });
   }, [instrumento, afinId]);
+  useEffect(() => {
+    if (prefsLeidas.current) guardar(PREF_BLOQUES, bloques);
+  }, [bloques]);
 
   // Solo la guitarra lleva capo. Bajo y ukelele tocan los acordes tal como suenan (formas de la hoja + capo), sin barra de capo.
   const capoInstr = instrumento === "guitarra" ? cancion.capo : 0;
@@ -712,7 +728,7 @@ export function VistaEstudio({
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [actual]);
+  }, [actual, bloques.acordes, bloques.afinador]);
   // Acordes de la canción: hasta 9 van en 3 columnas, hasta 16 en 4 (3×3 y 4×4); el tamaño de cada tarjeta es el mayor con el
   // que caben TODAS las filas a lo alto del panel (sin desplazarse). Con más de 16 se elige el tamaño que quepa.
   const nDistintos = distintos.length;
@@ -775,6 +791,13 @@ export function VistaEstudio({
   const duracionMs = (cancion.duracionSegundos ?? 0) * 1000 || durSpotifyMs;
 
   const grado = actual ? gradoEnTonalidad(actual.nota, actual.calidad, tonalidad) : null;
+
+  // Columnas según los bloques prendidos: desfile | letra | derecha (lista de acordes, afinador y reproductor fijo).
+  const colsEstudio = [
+    bloques.desfile ? "290px" : null,
+    bloques.letra ? "minmax(0,1fr)" : null,
+    !bloques.letra ? "minmax(0,1fr)" : bloques.acordes ? "560px" : "380px",
+  ].filter(Boolean).join(" ");
 
   const boton: React.CSSProperties = {
     border: `1px solid ${LINE}`, background: CARD, color: INK, borderRadius: 10, padding: "5px 10px",
@@ -952,8 +975,30 @@ export function VistaEstudio({
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 xl:grid-cols-[290px_minmax(0,1fr)_560px]">
+      {/* Bloques: se prenden y apagan para ver solo lo que ocupas. El reproductor siempre queda fijo. */}
+      <div role="group" aria-label="Bloques visibles" className="flex flex-wrap items-center gap-1.5 px-5 pb-1.5">
+        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: MUTED, marginRight: 2 }}>Bloques</span>
+        {BLOQUES_ESTUDIO.map((b) => {
+          const on = bloques[b.id];
+          return (
+            <button
+              key={b.id}
+              type="button"
+              aria-pressed={on}
+              title={`${b.ayuda} (${on ? "ocultar" : "mostrar"})`}
+              onClick={() => setBloques((v) => ({ ...v, [b.id]: !v[b.id] }))}
+              style={{ ...boton, padding: "2px 10px", fontSize: 11, background: on ? INK : "white", color: on ? "white" : INK, borderRadius: 999 }}
+            >
+              {b.etiqueta}
+            </button>
+          );
+        })}
+        <span title="El reproductor siempre queda fijo, abajo a la derecha" style={{ border: `1px dashed ${LINE}`, borderRadius: 999, padding: "1px 10px", fontSize: 11, color: MUTED }}>Reproductor · fijo</span>
+      </div>
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 xl:[grid-template-columns:var(--cols-estudio)]" style={{ "--cols-estudio": colsEstudio } as React.CSSProperties}>
         {/* Izquierda: el acorde que toca, grande, y los que siguen cada vez más chicos */}
+        {bloques.desfile && (
         <aside className="order-2 flex min-h-0 flex-col xl:order-1" style={{ borderRight: `1px solid ${LINE}`, background: CARD }}>
          <div ref={colaRef} className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
           <Titulo>Ahora y lo que sigue</Titulo>
@@ -1041,8 +1086,10 @@ export function VistaEstudio({
           </div>
          </div>
         </aside>
+        )}
 
         {/* Centro: letra con la palabra subrayada del color del acorde */}
+        {bloques.letra && (
         <main className="order-1 overflow-y-auto px-6 py-4 xl:order-2">
           <div style={{ columnWidth: 430, columnGap: 64, columnRule: "1px dotted oklch(0.5 0.044 262 / 0.35)" }}>
             {cancion.secciones.map((s, si) => {
@@ -1149,11 +1196,13 @@ export function VistaEstudio({
           </div>
           {cancion.secciones.length === 0 && <p style={{ color: MUTED }}>Esta canción aún no tiene secciones. Usa Editar para agregarlas.</p>}
         </main>
+        )}
 
         {/* Derecha: mástil, todos los acordes y círculo */}
         <aside className="order-3 flex min-h-0 flex-col" style={{ borderLeft: `1px solid ${LINE}`, background: BG }}>
+          {(bloques.acordes || bloques.afinador) && (
           <div ref={panelRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3" style={{ scrollbarGutter: "stable" }}>
-          {actual && grado ? (
+          {bloques.acordes && (actual && grado ? (
             <>
               <section style={{ border: `1px solid ${LINE}`, background: CARD, borderRadius: 16, padding: "10px 12px" }}>
                 <div className="grid gap-2" style={{ gridTemplateColumns: columnasAcordes ? `repeat(${columnasAcordes}, minmax(0, ${lado}px))` : `repeat(auto-fill, minmax(${lado}px, 1fr))`, justifyContent: columnasAcordes ? "center" : undefined }}>
@@ -1200,8 +1249,10 @@ export function VistaEstudio({
             </>
           ) : (
             <p style={{ fontSize: 13, color: MUTED }}>Cuando la canción tenga acordes, aquí verás todos sus acordes.</p>
-          )}
+          ))}
+          {bloques.afinador && <Afinador instrumento={instrumento} afinacionId={afinacion.id} compacto />}
           </div>
+          )}
 
           {/* Abajo y siempre a la vista: la grabación y Spotify */}
           <div className="flex-none flex flex-col gap-3 px-4 pb-3 pt-3" style={{ borderTop: `1px solid ${LINE}` }}>
