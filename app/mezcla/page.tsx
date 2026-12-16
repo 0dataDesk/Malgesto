@@ -7,6 +7,7 @@ import { TabBar } from "@/components/shell/TabBar";
 import { EspacioSuperior } from "@/components/shell/EspacioSuperior";
 import { TarjetaSeleccionarBanda } from "@/components/ui/TarjetaSeleccionarBanda";
 import { BibliotecaMezcla } from "@/components/mezcla/BibliotecaMezcla";
+import { tieneMapa } from "@/lib/mezcla/mapas";
 
 // Mezcla: biblioteca de cadenas de plugs por artista, canción y pista. Solo consulta (se captura desde Cosmo).
 const INK = "oklch(0.24 0.044 262)";
@@ -92,7 +93,7 @@ export default async function MezclaPage({ searchParams }: { searchParams: Promi
               </div>
             )}
             {artista?.notas && <p className="mt-3 max-w-3xl text-[12px] leading-snug" style={{ color: MUTED }}>{artista.notas}</p>}
-            {cancion ? <BibliotecaMezcla key={cancion.id} cancion={cancion} /> : <p className="mt-6 text-sm" style={{ color: MUTED }}>Este artista no tiene canciones todavía.</p>}
+            {cancion ? <BibliotecaMezcla key={cancion.id} cancion={cancion} conMapa={tieneMapa(cancion.id)} /> : <p className="mt-6 text-sm" style={{ color: MUTED }}>Este artista no tiene canciones todavía.</p>}
           </>
         )}
       </EspacioSuperior>
