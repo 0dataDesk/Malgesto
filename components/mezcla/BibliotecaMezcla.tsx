@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { CancionMezcla, CurvaEq, Eslabon, PistaMezcla, Valor } from "@/lib/mezclaData";
+import { MapaFrecuencias } from "@/components/mezcla/MapaFrecuencias";
 
 // Biblioteca de mezcla: ver una pista (su cadena de plugs) o varias lado a lado, o comparar un mismo plug entre pistas.
 const INK = "oklch(0.24 0.044 262)";
@@ -213,8 +214,8 @@ function ColumnaPista({ p }: { p: PistaMezcla }) {
   );
 }
 
-export function BibliotecaMezcla({ cancion }: { cancion: CancionMezcla }) {
-  const [modo, setModo] = useState<"cadenas" | "plug">("cadenas");
+export function BibliotecaMezcla({ cancion, conMapa = false }: { cancion: CancionMezcla; conMapa?: boolean }) {
+  const [modo, setModo] = useState<"cadenas" | "plug" | "mapa">("cadenas");
   const primera = cancion.pistas.find((p) => p.cadena.length > 0)?.id ?? cancion.pistas[0]?.id;
   const [sel, setSel] = useState<string[]>(primera ? [primera] : []);
   const plugs = useMemo(() => {
@@ -240,9 +241,12 @@ export function BibliotecaMezcla({ cancion }: { cancion: CancionMezcla }) {
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" onClick={() => setModo("cadenas")} className="rounded-full px-3 py-1 text-[11px] font-bold" style={boton(modo === "cadenas")}>Cadenas</button>
         <button type="button" onClick={() => setModo("plug")} className="rounded-full px-3 py-1 text-[11px] font-bold" style={boton(modo === "plug")}>Comparar por plug</button>
+        {conMapa && <button type="button" onClick={() => setModo("mapa")} className="rounded-full px-3 py-1 text-[11px] font-bold" style={boton(modo === "mapa")}>Mapa de frecuencias</button>}
       </div>
 
-      {modo === "cadenas" ? (
+      {modo === "mapa" ? (
+        <MapaFrecuencias cancionId={cancion.id} />
+      ) : modo === "cadenas" ? (
         <>
           <p className="mt-3 text-[11px]" style={{ color: MUTED }}>Toca una o varias pistas: una sola muestra su cadena; varias se ven lado a lado.</p>
           <div className="mt-2 flex flex-wrap gap-1.5">

@@ -10,6 +10,7 @@ Memoria de mezcla: **artista > canción > pista > cadena > plug**, con el valor 
 ## Vista
 - **Cadenas:** toca una pista y ves su cadena; varias a la vez, lado a lado.
 - **Comparar por plug:** elige un plug (p. ej. Gate) y ves el mismo control de todas las pistas en columnas.
+- **Mapa de frecuencias** (solo canciones con mapa, hoy Min III): la mesa por bus sobre las 4 bandas de Tonal Balance Control (vista Broad), con qué mirar en TBC e Insight, y una vista por plug (EQ, compresión, Gate, Transient/Sculptor/Exciter, Relay y RX, paneo y envíos). Es una página HTML en `lib/mezcla/mapaMinIII.ts`, servida en `/mezcla/mapa/[cancion]` (con sesión) y mostrada en un marco; el registro de canciones con mapa está en `lib/mezcla/mapas.ts`.
 
 ## Pendiente
 Pasar la documentación general de plugs (`musica/instrumentos/*.md` de Cosmos) a `plugs_catalogo.controles` para no tenerla en dos lugares.
