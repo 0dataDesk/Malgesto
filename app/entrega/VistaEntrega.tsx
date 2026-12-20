@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./entrega.css";
 
 type Img = { llave: string; url: string | null };
@@ -46,6 +46,17 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
   ];
   const it = abierto === null ? null : items[abierto];
 
+  // Barra fija de descargas (solo móvil, por CSS): aparece cuando el bloque de descargas ya salió por arriba.
+  const panel = useRef<HTMLDivElement>(null);
+  const [fija, setFija] = useState(false);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setFija(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(null);
     addEventListener("keydown", esc);
@@ -65,13 +76,32 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
       </div>
     );
 
+  const mini = (activo: boolean, href: string, etiqueta: string, alt = false) =>
+    activo ? (
+      <a className={`mini${alt ? " alt" : ""}`} href={href}>{ICONO}{etiqueta}</a>
+    ) : (
+      <div className={`mini${alt ? " alt" : ""} dis`} aria-disabled="true">{ICONO}{etiqueta}</div>
+    );
+
   return (
     <div className="ent" onContextMenu={(e) => (e.target as HTMLElement).tagName === "IMG" && e.preventDefault()}>
+      <div className={`dlbar${fija ? " on" : ""}`} aria-hidden={!fija}>
+        {mini(wav, "/entrega/descargar?f=wav", "WAV")}
+        {mini(mp3, "/entrega/descargar?f=mp3", "MP3", true)}
+        <span className="vence">hasta {vence}</span>
+      </div>
       <div className="wrapper">
         <header>
           <span className="rec"><i />Min III · máster final</span>
           <h1>Un Humano <span>+</span></h1>
           <p className="lead">Entregado a <strong>−15 LUFS</strong>, con el pico en <strong>−1.5 dB</strong>. Dentro de lo que piden las plataformas, y con margen.</p>
+          <div className="hbody">
+          <button type="button" className="reading-img" onClick={() => setAbierto(2)} aria-label="Ampliar la lectura del medidor">
+            <div className="ri"><Foto img={imagenes.loudness} alt="Lectura del medidor de volumen del máster" /></div>
+            <span>Lectura del medidor<em>De aquí salen las tres barras. Toca para ampliar.</em></span>
+          </button>
+          <div className="dlpanel" ref={panel}>
+            <h3>Descargas</h3>
           <div className="dls">
             {boton(wav, "/entrega/descargar?f=wav", false, "WAV · máster", "32 bits · 48 kHz · 4:20 · 99.8 MB")}
             {boton(mp3, "/entrega/descargar?f=mp3", true, "MP3 · para compartir", "320 kbps · 4:20 · 9.91 MB")}
@@ -84,6 +114,7 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
             )}
           </p>
 
+          </div>
           <div className="meters">
             <div className="meter">
               <div className="mtop"><h3>Volumen integrado</h3><b>−15.1<small>LUFS</small></b></div>
@@ -107,10 +138,7 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
               <p>Cuánto cambia entre lo suave y lo fuerte. Con <strong>11.2</strong> queda del lado dinámico del rock: respira como en vivo sin perder fuerza.</p>
             </div>
           </div>
-          <button type="button" className="reading-img" onClick={() => setAbierto(2)} aria-label="Ampliar la lectura del medidor">
-            <div className="ri"><Foto img={imagenes.loudness} alt="Lectura del medidor de volumen del máster" /></div>
-            <span>Lectura del medidor<em>De aquí salen las tres barras. Toca para ampliar.</em></span>
-          </button>
+          </div>
         </header>
 
         <section>
