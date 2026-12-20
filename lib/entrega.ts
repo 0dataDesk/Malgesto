@@ -6,7 +6,7 @@ import { supabaseMalgesto } from "@/lib/supabase/malgesto";
 
 // Entrega del máster de Min III: bucket PRIVADO de Cloudflare R2, solo enlaces firmados que caducan.
 // Todas las llaves viven en variables de entorno de Vercel (nunca en el código).
-export const AUDIO = "master.wav";
+export const AUDIO = "Un Humano + Master.wav";
 
 export type Lamina = { archivo: string; texto: string };
 export const SECCIONES: { titulo: string; laminas: Lamina[] }[] = [
@@ -14,7 +14,7 @@ export const SECCIONES: { titulo: string; laminas: Lamina[] }[] = [
     titulo: "MEZCLA, camino al máster",
     laminas: [
       { archivo: "history-mezcla.png", texto: "La mezcla se mantiene pareja cerca de −22 LUFS, con intro suave y cierre natural; dinámica viva, lista para que el máster suba nivel." },
-      { archivo: "intelligibility-mezcla.png", texto: "Compara el canal de la voz contra la mezcla completa. El punto en verde significa que la voz sobresale lo suficiente para entenderse, incluso con ruido de fondo. Se mide en la mezcla porque en el máster ya no hay voz por separado." },
+      { archivo: "inteligibilidad-mezcla.png", texto: "Compara el canal de la voz contra la mezcla completa. El punto en verde significa que la voz sobresale lo suficiente para entenderse, incluso con ruido de fondo. Se mide en la mezcla porque en el máster ya no hay voz por separado." },
       { archivo: "tbc-mezcla.png", texto: "Las franjas son una plantilla hecha con varias canciones de Benjamín para capturar su sonido; la línea es esta mezcla: medios graves arriba y agudos abajo, cálida y densa, pedía abrirse." },
     ],
   },
@@ -29,7 +29,7 @@ export const SECCIONES: { titulo: string; laminas: Lamina[] }[] = [
   },
 ];
 
-export const NOMBRE_DESCARGA = "Min III - Master.wav";
+export const NOMBRE_DESCARGA = "Un Humano + Master.wav";
 
 function cliente() {
   const cuenta = process.env.R2_ACCOUNT_ID;
