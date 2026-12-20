@@ -47,7 +47,6 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/canciones") ||
     request.nextUrl.pathname.startsWith("/set-list") ||
     request.nextUrl.pathname.startsWith("/seteos") ||
-    request.nextUrl.pathname.startsWith("/afinador") ||
     request.nextUrl.pathname.startsWith("/gestion") ||
     request.nextUrl.pathname.startsWith("/stage-plot");
 

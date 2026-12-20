@@ -169,16 +169,6 @@ function IconoMezcla() {
   );
 }
 
-function IconoAfinador() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 17a8 8 0 0 1 16 0" />
-      <path d="M12 17l3-6" />
-      <path d="M12 6V4" />
-    </svg>
-  );
-}
-
 // Brief "Menú de vistas: acordeón flotante": la etiqueta + ícono de la vista
 // activa quedan en el trigger del acordeón, colapsado por default -- mismo
 // criterio de interacción que los demás acordeones de la app (ej.
@@ -193,7 +183,6 @@ const ETIQUETA_VISTA: Record<string, string> = {
   mezcla: "Mezcla",
   setlist: "Set List",
   seteos: "Seteos",
-  afinador: "Afinador",
   finanzas: "Finanzas",
   stage_plot: "Rider Técnico",
   presskit: "Presskit",
@@ -218,6 +207,23 @@ function NavBoton({ href, activo, label, children }: { href: string; activo: boo
   );
 }
 
+// Vista que existe pero no está prendida para esta persona: se ve, no se toca.
+function NavBotonApagado({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <span
+      role="img"
+      aria-label={`${label} (no disponible)`}
+      aria-disabled="true"
+      title={`${label}: no disponible para ti`}
+      className="flex min-w-[64px] cursor-not-allowed flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-bold"
+      style={{ background: "transparent", color: "oklch(0.5 0.044 262)", opacity: 0.35 }}
+    >
+      {children}
+      <span>{label}</span>
+    </span>
+  );
+}
+
 export function TabBar({
   activa,
   userEmail,
@@ -229,7 +235,7 @@ export function TabBar({
   mostrarStagePlot = true,
   mostrarPresskit = true,
 }: {
-  activa: "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit";
+  activa: "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "finanzas" | "stage_plot" | "presskit";
   userEmail?: string;
   esSuperadmin?: boolean;
   mostrarCanciones?: boolean;
@@ -301,18 +307,24 @@ export function TabBar({
             <IconoMezcla />
           </NavBoton>
         )}
-        <NavBoton href="/afinador" activo={activa === "afinador"} label="Afinador">
-          <IconoAfinador />
-        </NavBoton>
-        {mostrarSetlist && (
+        {/* Vistas que esta persona no tiene prendidas: se ven apagadas (sin enlace) para mostrar que existen. */}
+        {mostrarSetlist ? (
           <NavBoton href="/set-list" activo={activa === "setlist"} label="Set List">
             <IconoSetlist />
           </NavBoton>
+        ) : (
+          <NavBotonApagado label="Set List">
+            <IconoSetlist />
+          </NavBotonApagado>
         )}
-        {mostrarPresskit && (
+        {mostrarPresskit ? (
           <NavBoton href="/presskit" activo={activa === "presskit"} label="Presskit">
             <IconoPresskit />
           </NavBoton>
+        ) : (
+          <NavBotonApagado label="Presskit">
+            <IconoPresskit />
+          </NavBotonApagado>
         )}
         {/* Vistas apagadas (ver VISTAS_APAGADAS en lib/bloques.ts): Seteos,
             Finanzas y Rider Técnico siguen en el código; para volver a
