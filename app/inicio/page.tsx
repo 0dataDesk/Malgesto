@@ -5,7 +5,7 @@ import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, obtenerEventos, esSuperadminDeMembresias } from "@/lib/malgestoEventos";
 import { obtenerSetlists } from "@/lib/setlistsData";
 import { obtenerLugares } from "@/lib/lugaresData";
-import { obtenerCumpleanosDeMisBandas } from "@/lib/cumpleanos";
+import { obtenerCumpleanosDeMisBandas, obtenerCumpleanosParaInvitado } from "@/lib/cumpleanos";
 import { obtenerAusencias } from "@/lib/ausenciasData";
 import { obtenerIntegrantes } from "@/lib/gestionData";
 import { CalendarioShell } from "@/components/calendario/CalendarioShell";
@@ -38,14 +38,26 @@ export default async function InicioPage() {
   const superadmin = esSuperadminDeMembresias(membresias);
 
   const bandaIds = membresias.map((m) => m.bandaId);
-  const [eventos, setlists, lugares, cumpleanos, ausencias, integrantes] = await Promise.all([
-    obtenerEventos(bandaIds),
-    obtenerSetlists(bandaIds),
-    obtenerLugares(bandaIds),
-    obtenerCumpleanosDeMisBandas(bandaIds, superadmin),
-    obtenerAusencias(bandaIds),
-    superadmin ? obtenerIntegrantes() : Promise.resolve([]),
-  ]);
+  // Quien entra solo por la Entrega (y no es superadmin) ve en su Calendario únicamente los cumpleaños de Yelo y Aram:
+  // ni eventos, ni ausencias, ni lugares, ni Set Lists de las bandas.
+  const soloEntrega = esCorreoEntrega(user.email) && !superadmin;
+  const [eventos, setlists, lugares, cumpleanos, ausencias, integrantes] = soloEntrega
+    ? [[], [], [], await obtenerCumpleanosParaInvitado(membresias), [], []] as [
+        Awaited<ReturnType<typeof obtenerEventos>>,
+        Awaited<ReturnType<typeof obtenerSetlists>>,
+        Awaited<ReturnType<typeof obtenerLugares>>,
+        Awaited<ReturnType<typeof obtenerCumpleanosDeMisBandas>>,
+        Awaited<ReturnType<typeof obtenerAusencias>>,
+        Awaited<ReturnType<typeof obtenerIntegrantes>>,
+      ]
+    : await Promise.all([
+        obtenerEventos(bandaIds),
+        obtenerSetlists(bandaIds),
+        obtenerLugares(bandaIds),
+        obtenerCumpleanosDeMisBandas(bandaIds, superadmin),
+        obtenerAusencias(bandaIds),
+        superadmin ? obtenerIntegrantes() : Promise.resolve([]),
+      ]);
 
   return (
     <CalendarioShell
