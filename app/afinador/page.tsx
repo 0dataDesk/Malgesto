@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque } from "@/lib/malgestoEventos";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { TabBar } from "@/components/shell/TabBar";
 import { EspacioSuperior } from "@/components/shell/EspacioSuperior";
 import { AfinadorPagina } from "@/components/afinador/AfinadorPagina";
@@ -32,8 +33,10 @@ export default async function AfinadorPage() {
         activa="afinador"
         userEmail={user.email}
         esSuperadmin={superadmin}
+        esEntrega={esCorreoEntrega(user.email)}
         mostrarCanciones={algunaBandaConBloque(membresias, "canciones", superadmin)}
         mostrarSetlist={algunaBandaConBloque(membresias, "set_list", superadmin)}
+        mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}
         mostrarFinanzas={algunaBandaConBloque(membresias, "finanzas", superadmin)}
         mostrarStagePlot={algunaBandaConBloque(membresias, "stage_plot", superadmin)}
         mostrarPresskit={algunaBandaConBloque(membresias, "presskit", superadmin)}
