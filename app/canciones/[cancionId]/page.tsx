@@ -45,11 +45,11 @@ export default async function CancionPage({
   //    no editable.
   if (cancion.esBorrador && !puedeVerBorradores(membresia, superadmin)) notFound();
 
-  // Modo Estudio (aprender tocando): por defecto en la banda personal
-  // "Malgesto"; en las demás bandas se entra con ?vista=estudio. Con
-  // ?vista=escenario se fuerza la vista de siempre, y desde un Set List
-  // (?setlist=) siempre se abre la vista de escenario.
-  const usarEstudio = vista === "estudio" || (vista !== "escenario" && !setlistId && membresia.bandaNombre === "Malgesto");
+  // Vista de Canción única: el modo Estudio es la vista de TODAS las bandas
+  // (antes solo la usaba "Malgesto"). La vista de escenario (VistaFinal) queda
+  // únicamente para quien llega desde un Set List (?setlist=) o la pide con
+  // ?vista=escenario, mientras se decide si se retira (navegación del set list).
+  const usarEstudio = vista === "estudio" || (vista !== "escenario" && !setlistId);
   if (usarEstudio) {
     return (
       <VistaEstudio
