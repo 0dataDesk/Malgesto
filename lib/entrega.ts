@@ -11,10 +11,11 @@ export const IMAGENES = {
   historyMaster: "history-master.png",
   tbcMezcla: "tbc-mezcla.png",
   tbcMaster: "tbc-master.png",
-  inteligibilidad: "inteligibilidad-mezcla.png",
+  // Acepta los dos nombres que ha tenido el archivo (español e inglés).
+  inteligibilidad: ["inteligibilidad-mezcla.png", "intelligibility-mezcla.png"],
   polaridad: "soundfield-master.png",
   loudness: "loudness-master.png",
-} as const;
+} as const satisfies Record<string, string | readonly string[]>;
 
 export const DESCARGAS = {
   wav: { llave: "Un Humano + Master.wav", nombre: "Un Humano + Master.wav" },
