@@ -169,16 +169,6 @@ function IconoMezcla() {
   );
 }
 
-function IconoAfinador() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 17a8 8 0 0 1 16 0" />
-      <path d="M12 17l3-6" />
-      <path d="M12 6V4" />
-    </svg>
-  );
-}
-
 function IconoBanda() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -208,7 +198,7 @@ function IconoEntrega() {
   );
 }
 
-type Vista = "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit" | "entrega";
+type Vista = "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "finanzas" | "stage_plot" | "presskit" | "entrega";
 
 const TINTA = "oklch(0.5 0.044 262)";
 const ACTIVO = { background: "oklch(0.27 0.05 262)", color: "oklch(0.99 0.006 85)" } as const;
@@ -327,7 +317,6 @@ export function TabBar({
   const opcionesCanciones: Opcion[] = [
     { href: "/canciones", label: "Canciones", vista: "canciones", encendida: mostrarCanciones, icono: <IconoCanciones /> },
     { href: "/set-list", label: "Set List", vista: "setlist", encendida: mostrarSetlist, icono: <IconoSetlist /> },
-    { href: "/afinador", label: "Afinador", vista: "afinador", encendida: true, icono: <IconoAfinador /> },
   ];
   const opcionesBanda: Opcion[] = [
     { href: "/presskit", label: "Presskit", vista: "presskit", encendida: banda(mostrarPresskit), icono: <IconoPresskit /> },
