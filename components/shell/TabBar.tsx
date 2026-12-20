@@ -169,6 +169,16 @@ function IconoMezcla() {
   );
 }
 
+function IconoEntrega() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
+    </svg>
+  );
+}
+
 function IconoAfinador() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -240,6 +250,18 @@ export function TabBar({
   mostrarPresskit?: boolean;
 }) {
   const oculto = useOcultarAlScrollear();
+  // Botón "Entrega" (máster de Min III): solo para los correos de ENTREGA_EMAIL.
+  const [verEntrega, setVerEntrega] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    fetch("/entrega/acceso")
+      .then((r) => r.json())
+      .then((d) => vivo && setVerEntrega(!!d.ok))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
   // Brief "Menú de vistas: acordeón flotante": colapsado por default, cada
   // página monta TabBar de nuevo (server component padre pasa `activa` por
   // prop) así que este estado arranca en false otra vez después de navegar
@@ -312,6 +334,11 @@ export function TabBar({
         {mostrarPresskit && (
           <NavBoton href="/presskit" activo={activa === "presskit"} label="Presskit">
             <IconoPresskit />
+          </NavBoton>
+        )}
+        {verEntrega && (
+          <NavBoton href="/entrega" activo={false} label="Entrega">
+            <IconoEntrega />
           </NavBoton>
         )}
         {/* Vistas apagadas (ver VISTAS_APAGADAS en lib/bloques.ts): Seteos,
