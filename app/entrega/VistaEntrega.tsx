@@ -3,20 +3,26 @@
 import { useEffect, useState } from "react";
 import "./entrega.css";
 
-type Imagenes = Record<"historyMezcla" | "historyMaster" | "tbcMezcla" | "tbcMaster" | "inteligibilidad" | "polaridad" | "loudness", string>;
+type Img = { llave: string; url: string | null };
+type Imagenes = Record<"historyMezcla" | "historyMaster" | "tbcMezcla" | "tbcMaster" | "inteligibilidad" | "polaridad" | "loudness", Img>;
+
+// Imagen del bucket; si el archivo falta, muestra su nombre en lugar de un hueco vacío.
+function Foto({ img, alt = "" }: { img: Img; alt?: string }) {
+  if (!img.url) return <span className="falta">Falta en el bucket: {img.llave}</span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={img.url} alt={alt} draggable={false} />;
+}
 
 const ICONO = <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>;
 
-function Comparador({ antes, despues, titulo, texto, alt }: { antes: string; despues: string; titulo: string; texto: string; alt: [string, string] }) {
+function Comparador({ antes, despues, titulo, texto, alt }: { antes: Img; despues: Img; titulo: string; texto: string; alt: [string, string] }) {
   const [v, setV] = useState(50);
   return (
     <div className="cmp">
       <div className="stage">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={antes} alt={alt[0]} draggable={false} />
+        <Foto img={antes} alt={alt[0]} />
         <div className="after" style={{ clipPath: `inset(0 0 0 ${v}%)` }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={despues} alt={alt[1]} draggable={false} />
+          <Foto img={despues} alt={alt[1]} />
         </div>
         <div className="handle" style={{ left: `${v}%` }} />
         <span className="lbl l" style={{ opacity: v < 12 ? 0 : 1 }}>Mezcla</span>
@@ -34,9 +40,9 @@ function Comparador({ antes, despues, titulo, texto, alt }: { antes: string; des
 export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes: Imagenes; wav: boolean; mp3: boolean; cerrado: boolean; vence: string }) {
   const [abierto, setAbierto] = useState<number | null>(null);
   const items = [
-    { k: "Mezcla", t: "Inteligibilidad de la voz", s: imagenes.inteligibilidad, p: "Mide el impacto de tu voz dentro de la mezcla: compara la pista de voz contra todo lo demás, como si la banda fuera ruido alrededor. Sirve para confirmar que la voz manda y se entiende cada palabra. El punto en verde dice que sí. Se mide en la mezcla porque ahí la voz todavía va en su propio canal." },
-    { k: "Máster", t: "Polaridad", s: imagenes.polaridad, p: "Cada punto es sonido: a la izquierda lo que sale por la bocina izquierda, a la derecha lo de la derecha, al centro lo que comparten. La nube está al centro con aire hacia los lados, y la barra de la derecha marca cerca de +1: los dos lados van en fase. Eso quiere decir que en mono, en un celular o una bocina pequeña, no se cancela nada y suena completa." },
-    { k: "Máster", t: "Lectura del medidor", s: imagenes.loudness, p: "La medición de la que salen las tres barras de arriba: volumen integrado, pico real y rango dinámico al terminar el máster." },
+    { k: "Mezcla", t: "Inteligibilidad de la voz", img: imagenes.inteligibilidad, p: "Mide el impacto de tu voz dentro de la mezcla: compara la pista de voz contra todo lo demás, como si la banda fuera ruido alrededor. Sirve para confirmar que la voz manda y se entiende cada palabra. El punto en verde dice que sí. Se mide en la mezcla porque ahí la voz todavía va en su propio canal." },
+    { k: "Máster", t: "Polaridad", img: imagenes.polaridad, p: "Cada punto es sonido: a la izquierda lo que sale por la bocina izquierda, a la derecha lo de la derecha, al centro lo que comparten. La nube está al centro con aire hacia los lados, y la barra de la derecha marca cerca de +1: los dos lados van en fase. Eso quiere decir que en mono, en un celular o una bocina pequeña, no se cancela nada y suena completa." },
+    { k: "Máster", t: "Lectura del medidor", img: imagenes.loudness, p: "La medición de la que salen las tres barras de arriba: volumen integrado, pico real y rango dinámico al terminar el máster." },
   ];
   const it = abierto === null ? null : items[abierto];
 
@@ -101,7 +107,10 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
               <p>Cuánto cambia entre lo suave y lo fuerte. Con <strong>11.2</strong> queda del lado dinámico del rock: respira como en vivo sin perder fuerza.</p>
             </div>
           </div>
-          <button type="button" className="reading" onClick={() => setAbierto(2)}>Ver la lectura del medidor</button>
+          <button type="button" className="reading-img" onClick={() => setAbierto(2)} aria-label="Ampliar la lectura del medidor">
+            <div className="ri"><Foto img={imagenes.loudness} alt="Lectura del medidor de volumen del máster" /></div>
+            <span>Lectura del medidor<em>De aquí salen las tres barras. Toca para ampliar.</em></span>
+          </button>
         </header>
 
         <section>
@@ -128,11 +137,11 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
           <div className="sh"><h2>Más del proceso</h2><span>Toca para ampliar</span></div>
           <div className="thumbs">
             <button type="button" className="thumb" onClick={() => setAbierto(0)}>
-              <div className="ti">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={imagenes.inteligibilidad} alt="" draggable={false} /></div>
+              <div className="ti"><Foto img={imagenes.inteligibilidad} /></div>
               <span>Inteligibilidad<em>Mezcla</em></span>
             </button>
             <button type="button" className="thumb" onClick={() => setAbierto(1)}>
-              <div className="ti">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={imagenes.polaridad} alt="" draggable={false} /></div>
+              <div className="ti"><Foto img={imagenes.polaridad} /></div>
               <span>Polaridad<em>Máster</em></span>
             </button>
           </div>
@@ -143,8 +152,7 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
         <button type="button" className="x" onClick={() => setAbierto(null)} aria-label="Cerrar">×</button>
         {it && (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={it.s} alt="" draggable={false} />
+            <Foto img={it.img} />
             <div className="txt"><small>{it.k}</small><b>{it.t}</b><p>{it.p}</p></div>
           </>
         )}
