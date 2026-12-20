@@ -1,37 +1,46 @@
 import type { Metadata } from "next";
-import { correoAutorizado, firmar, ARCHIVOS } from "@/lib/entrega";
+import { correoAutorizado, firmar, existe, vencido, venceTexto, IMAGENES, DESCARGAS } from "@/lib/entrega";
+import { supabaseServerAuth } from "@/lib/supabase/serverClient";
+import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque } from "@/lib/malgestoEventos";
+import { TabBar } from "@/components/shell/TabBar";
 import { BotonGoogle } from "./BotonGoogle";
+import { VistaEntrega } from "./VistaEntrega";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Min III", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Un Humano + · Entrega del máster", robots: { index: false, follow: false } };
 
-// Sin texto a propósito: entra, ve, descarga.
 export default async function EntregaPage() {
   const email = await correoAutorizado();
   if (!email) return <BotonGoogle />;
 
-  const [history, loudness] = await Promise.all([firmar(ARCHIVOS.history, 600), firmar(ARCHIVOS.loudness, 600)]);
+  const entradas = await Promise.all(Object.entries(IMAGENES).map(async ([k, llave]) => [k, await firmar(llave, 900)] as const));
+  const imagenes = Object.fromEntries(entradas) as Record<keyof typeof IMAGENES, string>;
+  const cerrado = vencido();
+  const [wav, mp3] = cerrado ? [false, false] : await Promise.all([existe(DESCARGAS.wav.llave), existe(DESCARGAS.mp3.llave)]);
+
+  // Misma barra inferior que las demás vistas de la app (quien aún no es miembro de ninguna banda solo ve Entrega).
+  const supabase = await supabaseServerAuth();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const membresias = user ? await obtenerMembresias(user.id).catch(() => []) : [];
+  const superadmin = esSuperadminDeMembresias(membresias);
 
   return (
-    <div style={{ background: "oklch(0.22 0.045 262)" }} className="min-h-screen">
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col items-center gap-6 px-4 py-8">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={history} alt="" className="w-full rounded-xl" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={loudness} alt="" className="w-full rounded-xl" />
-      <a
-        style={{ background: "oklch(0.64 0.170 28)", color: "oklch(0.99 0.006 85)" }}
-        href="/entrega/descargar"
-        aria-label="Descargar"
-        className="flex h-16 w-16 items-center justify-center rounded-full shadow-lg"
-      >
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 3v12" />
-          <path d="m7 10 5 5 5-5" />
-          <path d="M5 21h14" />
-        </svg>
-      </a>
-    </main>
-    </div>
+    <>
+      <VistaEntrega imagenes={imagenes} wav={wav} mp3={mp3} cerrado={cerrado} vence={venceTexto()} />
+      <TabBar
+        activa="entrega"
+        userEmail={email}
+        esSuperadmin={superadmin}
+        esEntrega
+        mostrarCanciones={algunaBandaConBloque(membresias, "canciones", superadmin)}
+        mostrarSetlist={algunaBandaConBloque(membresias, "set_list", superadmin)}
+        mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}
+        mostrarFinanzas={algunaBandaConBloque(membresias, "finanzas", superadmin)}
+        mostrarStagePlot={algunaBandaConBloque(membresias, "stage_plot", superadmin)}
+        mostrarPresskit={algunaBandaConBloque(membresias, "presskit", superadmin)}
+      />
+    </>
   );
 }

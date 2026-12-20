@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { resolverAccesoUsuario } from "@/lib/malgestoAccess";
 import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { redirect } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
@@ -40,8 +41,12 @@ export default async function CancionesPage({
 
   if (!user?.email) redirect("/login");
 
-  const membresias = await obtenerMembresias(user.id);
-  if (membresias.length === 0) redirect("/sin-acceso");
+  let membresias = await obtenerMembresias(user.id);
+  if (membresias.length === 0) {
+    // Con sesión pero sin banda: si hay una invitación pendiente para este correo, se acepta aquí.
+    if ((await resolverAccesoUsuario(user.id, user.email)) === "inicio") membresias = await obtenerMembresias(user.id);
+    if (membresias.length === 0) redirect("/sin-acceso");
+  }
 
   const superadmin = esSuperadminDeMembresias(membresias);
 

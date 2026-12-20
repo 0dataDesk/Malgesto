@@ -208,7 +208,7 @@ function IconoEntrega() {
   );
 }
 
-type Vista = "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit";
+type Vista = "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit" | "entrega";
 
 const TINTA = "oklch(0.5 0.044 262)";
 const ACTIVO = { background: "oklch(0.27 0.05 262)", color: "oklch(0.99 0.006 85)" } as const;
@@ -362,7 +362,7 @@ export function TabBar({
         <NavGrupo label="Banda" icono={<IconoBanda />} opciones={opcionesBanda} activa={activa} />
         <NavGrupo label="Estudio" icono={<IconoEstudio />} opciones={opcionesEstudio} activa={activa} apagado={estudioApagado} />
         {(esEntrega || esSuperadmin) && (
-          <NavBoton href="/entrega" activo={false} label="Entrega">
+          <NavBoton href="/entrega" activo={activa === "entrega"} label="Entrega">
             <IconoEntrega />
           </NavBoton>
         )}
