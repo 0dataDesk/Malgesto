@@ -11,6 +11,8 @@
     "prebuild": "npm run check"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/s3-request-presigner": "^3.1194.0",
     "@react-pdf/renderer": "^4.6.0",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.110.8",

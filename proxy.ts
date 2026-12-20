@@ -19,7 +19,7 @@ export const config = {
     "/seteos", "/seteos/:path*",
     "/gestion", "/gestion/:path*",
     "/stage-plot", "/stage-plot/:path*",
-    "/login", "/sin-acceso", "/auth/callback",
+    "/entrega", "/entrega/:path*", "/login", "/sin-acceso", "/auth/callback",
     "/onboarding",
   ],
 };
