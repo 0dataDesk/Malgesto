@@ -28,6 +28,10 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/login?error=auth`);
   }
 
+  // Entrega del máster: el correo autorizado va directo a /entrega.
+  const entrega = process.env.ENTREGA_EMAIL?.trim().toLowerCase();
+  if (entrega && user.email.trim().toLowerCase() === entrega) return NextResponse.redirect(`${origin}/entrega`);
+
   const destino = await resolverAccesoUsuario(user.id, user.email);
   return NextResponse.redirect(`${origin}/${destino}`);
 }
