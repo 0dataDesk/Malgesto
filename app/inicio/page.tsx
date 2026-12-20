@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { resolverAccesoUsuario } from "@/lib/malgestoAccess";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, obtenerEventos, esSuperadminDeMembresias } from "@/lib/malgestoEventos";
 import { obtenerSetlists } from "@/lib/setlistsData";
@@ -22,9 +24,11 @@ export default async function InicioPage() {
     redirect("/login");
   }
 
-  const membresias = await obtenerMembresias(user.id);
+  let membresias = await obtenerMembresias(user.id);
   if (membresias.length === 0) {
-    redirect("/sin-acceso");
+    // Con sesión pero sin banda: si hay una invitación pendiente para este correo, se acepta aquí.
+    if ((await resolverAccesoUsuario(user.id, user.email)) === "inicio") membresias = await obtenerMembresias(user.id);
+    if (membresias.length === 0) redirect("/sin-acceso");
   }
 
   // Brief "Superadmin puede declarar/borrar ausencias de cualquier
@@ -53,6 +57,7 @@ export default async function InicioPage() {
       ausencias={ausencias}
       integrantes={integrantes}
       userEmail={user.email}
+      esEntrega={esCorreoEntrega(user.email)}
       usuarioId={user.id}
     />
   );

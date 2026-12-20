@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { soloBandasConContenido } from "@/lib/bandasConContenido";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { redirect } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque, membresiasConBloque } from "@/lib/malgestoEventos";
@@ -24,7 +26,7 @@ export default async function MezclaPage({ searchParams }: { searchParams: Promi
   const membresias = await obtenerMembresias(user.id);
   if (membresias.length === 0) redirect("/sin-acceso");
   const superadmin = esSuperadminDeMembresias(membresias);
-  const bandasConBloque = membresiasConBloque(membresias, "canciones", superadmin);
+  const bandasConBloque = await soloBandasConContenido("mezcla", membresiasConBloque(membresias, "canciones", superadmin));
   if (bandasConBloque.length === 0) redirect("/inicio");
 
   const bandaValida = bandasConBloque.some((m) => m.bandaId === bandaParam);
@@ -32,6 +34,7 @@ export default async function MezclaPage({ searchParams }: { searchParams: Promi
     <TabBar
       activa="mezcla"
       userEmail={user.email}
+          esEntrega={esCorreoEntrega(user.email)}
       esSuperadmin={superadmin}
       mostrarSetlist={algunaBandaConBloque(membresias, "set_list", superadmin)}
       mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}

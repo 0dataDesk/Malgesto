@@ -563,7 +563,7 @@ export function SeteosLista({
             tira horizontal con scroll (una sola línea) en vez de wrap --
             crece la lista de canciones sin empujar el resto de la pantalla
             hacia abajo. Mismo patrón que el picker de secciones en
-            VistaFinal (canciones). */}
+            la vista de canción. */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           <button
             type="button"

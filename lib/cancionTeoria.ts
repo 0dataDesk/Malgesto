@@ -196,7 +196,7 @@ function luminanciaRelativa(color: string): number {
   return 0.2126 * canalLineal(r) + 0.7152 * canalLineal(g) + 0.0722 * canalLineal(b);
 }
 
-// Brief "Ajustes ChordBlock/ChordCard §1/§4": ya no decide el color del
+// Brief "Ajustes de acordes §1/§4": ya no decide el color del
 // símbolo del acorde (fijo en blanco) -- queda para decidir si la tarjeta
 // lee como "oscura" o "clara" en conjunto, uso que sigue vivo para elegir
 // la variante del fondo del badge de compases (§4).

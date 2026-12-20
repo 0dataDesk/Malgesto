@@ -33,8 +33,10 @@ export default async function EntregaPage() {
         activa="entrega"
         userEmail={email}
         esSuperadmin={superadmin}
+        esEntrega
         mostrarCanciones={algunaBandaConBloque(membresias, "canciones", superadmin)}
         mostrarSetlist={algunaBandaConBloque(membresias, "set_list", superadmin)}
+        mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}
         mostrarFinanzas={algunaBandaConBloque(membresias, "finanzas", superadmin)}
         mostrarStagePlot={algunaBandaConBloque(membresias, "stage_plot", superadmin)}
         mostrarPresskit={algunaBandaConBloque(membresias, "presskit", superadmin)}

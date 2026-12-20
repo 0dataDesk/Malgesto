@@ -35,6 +35,7 @@ export function CalendarioShell({
   ausencias,
   integrantes,
   userEmail,
+  esEntrega = false,
   usuarioId,
 }: {
   membresias: Membresia[];
@@ -45,6 +46,7 @@ export function CalendarioShell({
   ausencias: AusenciaPersona[];
   integrantes: Integrante[];
   userEmail: string;
+  esEntrega?: boolean;
   usuarioId: string;
 }) {
   const router = useRouter();
@@ -436,6 +438,7 @@ export function CalendarioShell({
       <TabBar
         activa="calendario"
         userEmail={userEmail}
+        esEntrega={esEntrega}
         esSuperadmin={esSuperadmin}
         mostrarCanciones={mostrarCanciones}
         mostrarSetlist={mostrarSetlist}

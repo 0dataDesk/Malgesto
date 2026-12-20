@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { redirect } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque, membresiasConBloque } from "@/lib/malgestoEventos";
@@ -43,6 +44,7 @@ export default async function StagePlotPage({
 
   const propsTabBar = {
     userEmail: user.email,
+    esEntrega: esCorreoEntrega(user.email),
     esSuperadmin: superadmin,
     mostrarCanciones: algunaBandaConBloque(membresias, "canciones", superadmin),
     mostrarSetlist: algunaBandaConBloque(membresias, "set_list", superadmin),
