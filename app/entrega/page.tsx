@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { correoAutorizado, firmar, existe, vencido, venceTexto, IMAGENES, DESCARGAS } from "@/lib/entrega";
+import { supabaseServerAuth } from "@/lib/supabase/serverClient";
+import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque } from "@/lib/malgestoEventos";
+import { TabBar } from "@/components/shell/TabBar";
 import { BotonGoogle } from "./BotonGoogle";
 import { VistaEntrega } from "./VistaEntrega";
 
@@ -15,5 +18,27 @@ export default async function EntregaPage() {
   const cerrado = vencido();
   const [wav, mp3] = cerrado ? [false, false] : await Promise.all([existe(DESCARGAS.wav.llave), existe(DESCARGAS.mp3.llave)]);
 
-  return <VistaEntrega imagenes={imagenes} wav={wav} mp3={mp3} cerrado={cerrado} vence={venceTexto()} />;
+  // Misma barra inferior que las demás vistas de la app (quien aún no es miembro de ninguna banda solo ve Entrega).
+  const supabase = await supabaseServerAuth();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const membresias = user ? await obtenerMembresias(user.id).catch(() => []) : [];
+  const superadmin = esSuperadminDeMembresias(membresias);
+
+  return (
+    <>
+      <VistaEntrega imagenes={imagenes} wav={wav} mp3={mp3} cerrado={cerrado} vence={venceTexto()} />
+      <TabBar
+        activa="entrega"
+        userEmail={email}
+        esSuperadmin={superadmin}
+        mostrarCanciones={algunaBandaConBloque(membresias, "canciones", superadmin)}
+        mostrarSetlist={algunaBandaConBloque(membresias, "set_list", superadmin)}
+        mostrarFinanzas={algunaBandaConBloque(membresias, "finanzas", superadmin)}
+        mostrarStagePlot={algunaBandaConBloque(membresias, "stage_plot", superadmin)}
+        mostrarPresskit={algunaBandaConBloque(membresias, "presskit", superadmin)}
+      />
+    </>
+  );
 }

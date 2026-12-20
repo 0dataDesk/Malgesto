@@ -239,7 +239,7 @@ export function TabBar({
   mostrarStagePlot = true,
   mostrarPresskit = true,
 }: {
-  activa: "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit";
+  activa: "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit" | "entrega";
   userEmail?: string;
   esSuperadmin?: boolean;
   mostrarCanciones?: boolean;
@@ -337,7 +337,7 @@ export function TabBar({
           </NavBoton>
         )}
         {verEntrega && (
-          <NavBoton href="/entrega" activo={false} label="Entrega">
+          <NavBoton href="/entrega" activo={activa === "entrega"} label="Entrega">
             <IconoEntrega />
           </NavBoton>
         )}
