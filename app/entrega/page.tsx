@@ -14,13 +14,17 @@ export default async function EntregaPage() {
   if (!email) return <BotonGoogle />;
 
   // Cada imagen: URL firmada si existe en el bucket (con el nombre exacto o uno muy parecido); si falta, se avisa con su nombre.
-  const pares = Object.entries(IMAGENES);
-  const presentes = await Promise.all(pares.map(([, llave]) => existe(llave)));
-  const existentes = presentes.some((x) => !x) ? await llavesDelBucket() : [];
+  // Cada imagen puede tener varios nombres posibles; se usa el primero que exista.
+  const pares = Object.entries(IMAGENES).map(([k, v]) => [k, ([] as string[]).concat(v)] as const);
+  const encontrados = await Promise.all(pares.map(async ([, nombres]) => {
+    for (const n of nombres) if (await existe(n)) return n;
+    return null;
+  }));
+  const existentes = encontrados.some((x) => !x) ? await llavesDelBucket() : [];
   const entradas = await Promise.all(
-    pares.map(async ([k, llave], i) => {
-      const real = presentes[i] ? llave : parecida(llave, existentes);
-      return [k, { llave, url: real ? await firmar(real, 900) : null }] as const;
+    pares.map(async ([k, nombres], i) => {
+      const real = encontrados[i] ?? nombres.map((n) => parecida(n, existentes)).find(Boolean) ?? null;
+      return [k, { llave: nombres[0], url: real ? await firmar(real, 900) : null }] as const;
     }),
   );
   const imagenes = Object.fromEntries(entradas) as Record<keyof typeof IMAGENES, { llave: string; url: string | null }>;
