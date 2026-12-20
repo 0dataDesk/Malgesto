@@ -6,11 +6,28 @@ import { supabaseMalgesto } from "@/lib/supabase/malgesto";
 
 // Entrega del máster de Min III: bucket PRIVADO de Cloudflare R2, solo enlaces firmados que caducan.
 // Todas las llaves viven en variables de entorno de Vercel (nunca en el código).
-export const ARCHIVOS = {
-  audio: "master.wav",
-  history: "history.png",
-  loudness: "loudness.png",
-} as const;
+export const AUDIO = "master.wav";
+
+export type Lamina = { archivo: string; texto: string };
+export const SECCIONES: { titulo: string; laminas: Lamina[] }[] = [
+  {
+    titulo: "MEZCLA, camino al máster",
+    laminas: [
+      { archivo: "history-mezcla.png", texto: "La mezcla se mantiene pareja cerca de −22 LUFS, con intro suave y cierre natural; dinámica viva, lista para que el máster suba nivel." },
+      { archivo: "intelligibility-mezcla.png", texto: "Compara el canal de la voz contra la mezcla completa. El punto en verde significa que la voz sobresale lo suficiente para entenderse, incluso con ruido de fondo. Se mide en la mezcla porque en el máster ya no hay voz por separado." },
+      { archivo: "tbc-mezcla.png", texto: "Las franjas son una plantilla hecha con varias canciones de Benjamín para capturar su sonido; la línea es esta mezcla: medios graves arriba y agudos abajo, cálida y densa, pedía abrirse." },
+    ],
+  },
+  {
+    titulo: "MÁSTER, resultado final",
+    laminas: [
+      { archivo: "history-master.png", texto: "Integrado −15.1 LUFS, en el objetivo de −15; subió unos 7 dB sin aplastar la dinámica (fuertes ~−13, tranquilas ~−17)." },
+      { archivo: "loudness-master.png", texto: "Mide contra el objetivo de −15, por eso dice −0.1: equivale a −15.1 LUFS. True peak −1.5 dB. LRA 11.2: conserva la dinámica de un en vivo." },
+      { archivo: "tbc-master.png", texto: "La misma plantilla de su sonido; el máster acercó las cuatro bandas a ella (medios graves +3.2→+2.3, medios agudos +1.5→+1.9, agudos −2.9→−2.1)." },
+      { archivo: "soundfield-master.png", texto: "Imagen centrada y sólida, correlación cerca de +1; suena completa incluso en mono (celular, bocina)." },
+    ],
+  },
+];
 
 export const NOMBRE_DESCARGA = "Min III - Master.wav";
 
