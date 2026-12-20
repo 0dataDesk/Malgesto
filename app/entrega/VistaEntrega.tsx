@@ -74,13 +74,13 @@ export function VistaEntrega({ imagenes, wav, mp3, cerrado, vence }: { imagenes:
           <p className="lead">Entregado a <strong>−15 LUFS</strong>, con el pico en <strong>−1.5 dB</strong>. Dentro de lo que piden las plataformas, y con margen.</p>
           <div className="dls">
             {boton(wav, "/entrega/descargar?f=wav", false, "WAV · máster", "32 bits · 48 kHz · 4:20 · 99.8 MB")}
-            {boton(mp3, "/entrega/descargar?f=mp3", true, "MP3 · para compartir", "320 kbps · 4:20")}
+            {boton(mp3, "/entrega/descargar?f=mp3", true, "MP3 · para compartir", "320 kbps · 4:20 · 9.91 MB")}
           </div>
           <p className="exp">
             {cerrado ? (
-              <>Las descargas se cerraron el <strong>{vence}</strong> por seguridad.</>
+              <>Las descargas cerraron el <strong>{vence}</strong>.</>
             ) : (
-              <>Las descargas están disponibles hasta el <strong>{vence}</strong>. Después se cierran por seguridad.</>
+              <>Las descargas están disponibles hasta el <strong>{vence}</strong>.</>
             )}
           </p>
 
