@@ -6,11 +6,12 @@ import "./entrega.css";
 type Img = { llave: string; url: string | null };
 type Imagenes = Record<"historyMezcla" | "historyMaster" | "tbcMezcla" | "tbcMaster" | "inteligibilidad" | "polaridad" | "loudness", Img>;
 
-// Imagen del bucket; si el archivo falta, muestra su nombre en lugar de un hueco vacío.
+// Imagen del bucket; si el archivo falta o no carga, muestra su nombre en lugar de un hueco vacío.
 function Foto({ img, alt = "" }: { img: Img; alt?: string }) {
-  if (!img.url) return <span className="falta">Falta en el bucket: {img.llave}</span>;
+  const [fallo, setFallo] = useState(false);
+  if (!img.url || fallo) return <span className="falta">Falta en el bucket: {img.llave}</span>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={img.url} alt={alt} draggable={false} />;
+  return <img src={img.url} alt={alt} draggable={false} onError={() => setFallo(true)} />;
 }
 
 const ICONO = <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>;

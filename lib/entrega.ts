@@ -106,3 +106,9 @@ export function parecida(llave: string, existentes: string[]): string | null {
   const n = norm(llave);
   return existentes.find((k) => k.toLowerCase().endsWith(`.${ext}`) && norm(k) === n) ?? null;
 }
+
+// ¿Está el archivo? Primero HEAD; si falla (R2 puede responder distinto), confirma con el listado del bucket.
+export async function hayArchivo(llave: string): Promise<boolean> {
+  if (await existe(llave)) return true;
+  return (await llavesDelBucket()).includes(llave);
+}

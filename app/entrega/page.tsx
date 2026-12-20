@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { correoAutorizado, firmar, existe, llavesDelBucket, parecida, vencido, venceTexto, IMAGENES, DESCARGAS } from "@/lib/entrega";
+import { correoAutorizado, firmar, hayArchivo, llavesDelBucket, parecida, vencido, venceTexto, IMAGENES, DESCARGAS } from "@/lib/entrega";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque } from "@/lib/malgestoEventos";
 import { TabBar } from "@/components/shell/TabBar";
@@ -13,23 +13,21 @@ export default async function EntregaPage() {
   const email = await correoAutorizado();
   if (!email) return <BotonGoogle />;
 
-  // Cada imagen: URL firmada si existe en el bucket (con el nombre exacto o uno muy parecido); si falta, se avisa con su nombre.
-  // Cada imagen puede tener varios nombres posibles; se usa el primero que exista.
+  // Una sola consulta al bucket resuelve el nombre real de cada imagen (exacto, alterno o parecido).
+  // Si el listado no está disponible, se firma el nombre esperado sin comprobarlo (la imagen avisa si no carga).
+  const existentes = await llavesDelBucket();
   const pares = Object.entries(IMAGENES).map(([k, v]) => [k, ([] as string[]).concat(v)] as const);
-  const encontrados = await Promise.all(pares.map(async ([, nombres]) => {
-    for (const n of nombres) if (await existe(n)) return n;
-    return null;
-  }));
-  const existentes = encontrados.some((x) => !x) ? await llavesDelBucket() : [];
   const entradas = await Promise.all(
-    pares.map(async ([k, nombres], i) => {
-      const real = encontrados[i] ?? nombres.map((n) => parecida(n, existentes)).find(Boolean) ?? null;
+    pares.map(async ([k, nombres]) => {
+      const real = existentes.length
+        ? (nombres.find((n) => existentes.includes(n)) ?? nombres.map((n) => parecida(n, existentes)).find(Boolean) ?? null)
+        : nombres[0];
       return [k, { llave: nombres[0], url: real ? await firmar(real, 900) : null }] as const;
     }),
   );
   const imagenes = Object.fromEntries(entradas) as Record<keyof typeof IMAGENES, { llave: string; url: string | null }>;
   const cerrado = vencido();
-  const [wav, mp3] = cerrado ? [false, false] : await Promise.all([existe(DESCARGAS.wav.llave), existe(DESCARGAS.mp3.llave)]);
+  const [wav, mp3] = cerrado ? [false, false] : await Promise.all([hayArchivo(DESCARGAS.wav.llave), hayArchivo(DESCARGAS.mp3.llave)]);
 
   // Misma barra inferior que las demás vistas de la app (quien aún no es miembro de ninguna banda solo ve Entrega).
   const supabase = await supabaseServerAuth();
