@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { soloBandasConContenido } from "@/lib/bandasConContenido";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { redirect } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque, membresiasConBloque } from "@/lib/malgestoEventos";
@@ -37,13 +39,14 @@ export default async function PresskitPage({
   if (membresias.length === 0) redirect("/sin-acceso");
 
   const superadmin = esSuperadminDeMembresias(membresias);
-  const bandasConBloque = membresiasConBloque(membresias, "presskit", superadmin);
+  const bandasConBloque = await soloBandasConContenido("presskit", membresiasConBloque(membresias, "presskit", superadmin));
   if (bandasConBloque.length === 0) redirect("/inicio");
 
   const bandaValida = bandasConBloque.some((m) => m.bandaId === bandaParam);
 
   const propsTabBar = {
     userEmail: user.email,
+    esEntrega: esCorreoEntrega(user.email),
     esSuperadmin: superadmin,
     mostrarCanciones: algunaBandaConBloque(membresias, "canciones", superadmin),
     mostrarSetlist: algunaBandaConBloque(membresias, "set_list", superadmin),

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { soloBandasConContenido } from "@/lib/bandasConContenido";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { redirect } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque, membresiasConBloque } from "@/lib/malgestoEventos";
@@ -29,7 +31,7 @@ export default async function SetListPage({
   if (membresias.length === 0) redirect("/sin-acceso");
 
   const superadmin = esSuperadminDeMembresias(membresias);
-  const bandasConBloque = membresiasConBloque(membresias, "set_list", superadmin);
+  const bandasConBloque = await soloBandasConContenido("set_list", membresiasConBloque(membresias, "set_list", superadmin));
   if (bandasConBloque.length === 0) redirect("/inicio");
 
   const bandaValida = bandasConBloque.some((m) => m.bandaId === bandaParam);
@@ -61,6 +63,7 @@ export default async function SetListPage({
         <TabBar
           activa="setlist"
           userEmail={user.email}
+          esEntrega={esCorreoEntrega(user.email)}
           esSuperadmin={superadmin}
           mostrarCanciones={algunaBandaConBloque(membresias, "canciones", superadmin)}
           mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}
@@ -154,6 +157,7 @@ export default async function SetListPage({
       <TabBar
         activa="setlist"
         userEmail={user.email}
+          esEntrega={esCorreoEntrega(user.email)}
         esSuperadmin={superadmin}
         mostrarCanciones={algunaBandaConBloque(membresias, "canciones", superadmin)}
         mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}

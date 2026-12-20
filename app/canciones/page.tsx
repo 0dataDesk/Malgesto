@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { redirect } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque, membresiasConBloque } from "@/lib/malgestoEventos";
@@ -76,6 +77,7 @@ export default async function CancionesPage({
         <TabBar
           activa="canciones"
           userEmail={user.email}
+          esEntrega={esCorreoEntrega(user.email)}
           esSuperadmin={superadmin}
           mostrarSetlist={algunaBandaConBloque(membresias, "set_list", superadmin)}
           mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}
@@ -166,6 +168,7 @@ export default async function CancionesPage({
       <TabBar
         activa="canciones"
         userEmail={user.email}
+          esEntrega={esCorreoEntrega(user.email)}
         esSuperadmin={superadmin}
         mostrarSetlist={algunaBandaConBloque(membresias, "set_list", superadmin)}
         mostrarSeteos={algunaBandaConBloque(membresias, "seteos", superadmin)}

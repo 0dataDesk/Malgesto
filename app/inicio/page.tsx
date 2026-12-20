@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, obtenerEventos, esSuperadminDeMembresias } from "@/lib/malgestoEventos";
 import { obtenerSetlists } from "@/lib/setlistsData";
@@ -53,6 +54,7 @@ export default async function InicioPage() {
       ausencias={ausencias}
       integrantes={integrantes}
       userEmail={user.email}
+      esEntrega={esCorreoEntrega(user.email)}
       usuarioId={user.id}
     />
   );

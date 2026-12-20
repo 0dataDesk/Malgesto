@@ -169,58 +169,120 @@ function IconoMezcla() {
   );
 }
 
-// Brief "Menú de vistas: acordeón flotante": la etiqueta + ícono de la vista
-// activa quedan en el trigger del acordeón, colapsado por default -- mismo
-// criterio de interacción que los demás acordeones de la app (ej.
-// "Instrumento: Guitarra ▾" en SeteosLista, "Bloques visibles ▾" en
-// IntegrantesPanel): botón con label + chevron que rota 180° al abrir,
-// contenido (acá, el resto de las vistas) solo se renderiza si está abierto.
-const ETIQUETA_VISTA: Record<string, string> = {
-  calendario: "Calendario",
-  canciones: "Canciones",
-  lirico: "Lírico",
-  musical: "Musical",
-  mezcla: "Mezcla",
-  setlist: "Set List",
-  seteos: "Seteos",
-  finanzas: "Finanzas",
-  stage_plot: "Rider Técnico",
-  presskit: "Presskit",
-};
+function IconoAfinador() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 17a8 8 0 0 1 16 0" />
+      <path d="M12 17l3-6" />
+      <path d="M12 6V4" />
+    </svg>
+  );
+}
+
+function IconoBanda() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3" />
+      <circle cx="17" cy="9" r="2.4" />
+      <path d="M3 20a6 6 0 0 1 12 0M15 20a4.5 4.5 0 0 1 6 0" />
+    </svg>
+  );
+}
+
+function IconoEstudio() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </svg>
+  );
+}
+
+function IconoEntrega() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
+    </svg>
+  );
+}
+
+type Vista = "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit";
+
+const TINTA = "oklch(0.5 0.044 262)";
+const ACTIVO = { background: "oklch(0.27 0.05 262)", color: "oklch(0.99 0.006 85)" } as const;
+const ESTILO_BOTON = "flex min-w-[64px] flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-bold";
+
+// Barra fija de 5 bloques: Calendario, Canciones, Banda, Estudio y Entrega.
+// Canciones, Banda y Estudio abren el menú de su bloque; un bloque (o una
+// vista de su menú) que la persona no tiene se ve apagado, sin enlace.
+type Opcion = { href: string; label: string; vista: Vista; encendida: boolean; icono: React.ReactNode };
 
 function NavBoton({ href, activo, label, children }: { href: string; activo: boolean; label: string; children: React.ReactNode }) {
   return (
-    <Link
-      href={href}
-      aria-label={label}
-      aria-current={activo ? "page" : undefined}
-      className="flex min-w-[64px] flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-bold no-underline"
-      style={
-        activo
-          ? { background: "oklch(0.27 0.05 262)", color: "oklch(0.99 0.006 85)" }
-          : { background: "transparent", color: "oklch(0.5 0.044 262)" }
-      }
-    >
+    <Link href={href} aria-label={label} aria-current={activo ? "page" : undefined} className={`${ESTILO_BOTON} no-underline`} style={activo ? ACTIVO : { background: "transparent", color: TINTA }}>
       {children}
       <span>{label}</span>
     </Link>
   );
 }
 
-// Vista que existe pero no está prendida para esta persona: se ve, no se toca.
 function NavBotonApagado({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <span
-      role="img"
-      aria-label={`${label} (no disponible)`}
-      aria-disabled="true"
-      title={`${label}: no disponible para ti`}
-      className="flex min-w-[64px] cursor-not-allowed flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-bold"
-      style={{ background: "transparent", color: "oklch(0.5 0.044 262)", opacity: 0.35 }}
-    >
+    <span aria-label={`${label} (no disponible)`} aria-disabled="true" title={`${label}: no disponible para ti`} className={`${ESTILO_BOTON} cursor-not-allowed`} style={{ background: "transparent", color: TINTA, opacity: 0.35 }}>
       {children}
       <span>{label}</span>
     </span>
+  );
+}
+
+function NavGrupo({ label, icono, opciones, activa, apagado }: { label: string; icono: React.ReactNode; opciones: Opcion[]; activa: Vista; apagado?: boolean }) {
+  const [abierto, setAbierto] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAbierto(false);
+    };
+    document.addEventListener("mousedown", fuera);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", fuera);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [abierto]);
+
+  if (apagado) return <NavBotonApagado label={label}>{icono}</NavBotonApagado>;
+
+  const delGrupo = opciones.some((o) => o.vista === activa);
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" aria-haspopup="menu" aria-expanded={abierto} aria-label={label} onClick={() => setAbierto((v) => !v)} className={ESTILO_BOTON} style={delGrupo || abierto ? ACTIVO : { background: "transparent", color: TINTA }}>
+        {icono}
+        <span>{label}</span>
+      </button>
+      {abierto && (
+        <div role="menu" className="absolute bottom-full left-1/2 mb-2 w-48 -translate-x-1/2 p-1.5" style={{ background: "oklch(0.99 0.005 85)", border: "1px solid oklch(0.89 0.008 85)", borderRadius: 14, boxShadow: "0 16px 32px -14px rgba(0,0,0,0.35)" }}>
+          {opciones.map((o) =>
+            o.encendida ? (
+              <Link key={o.vista} href={o.href} role="menuitem" aria-current={o.vista === activa ? "page" : undefined} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-semibold no-underline" style={o.vista === activa ? ACTIVO : { color: "oklch(0.3 0.044 262)" }}>
+                {o.icono}
+                {o.label}
+              </Link>
+            ) : (
+              <span key={o.vista} role="menuitem" aria-disabled="true" title={`${o.label}: no disponible para ti`} className="flex cursor-not-allowed items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-semibold" style={{ color: TINTA, opacity: 0.35 }}>
+                {o.icono}
+                {o.label}
+              </span>
+            ),
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -228,6 +290,7 @@ export function TabBar({
   activa,
   userEmail,
   esSuperadmin = false,
+  esEntrega = false,
   mostrarCanciones = true,
   mostrarSetlist = true,
   mostrarSeteos = true,
@@ -235,9 +298,11 @@ export function TabBar({
   mostrarStagePlot = true,
   mostrarPresskit = true,
 }: {
-  activa: "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "finanzas" | "stage_plot" | "presskit";
+  activa: Vista;
   userEmail?: string;
   esSuperadmin?: boolean;
+  // El correo está en ENTREGA_EMAIL (se calcula en el servidor, nunca se manda la lista).
+  esEntrega?: boolean;
   mostrarCanciones?: boolean;
   mostrarSetlist?: boolean;
   mostrarSeteos?: boolean;
@@ -246,10 +311,6 @@ export function TabBar({
   mostrarPresskit?: boolean;
 }) {
   const oculto = useOcultarAlScrollear();
-  // Brief "Menú de vistas: acordeón flotante": colapsado por default, cada
-  // página monta TabBar de nuevo (server component padre pasa `activa` por
-  // prop) así que este estado arranca en false otra vez después de navegar
-  // -- no hace falta cerrarlo a mano al elegir una vista.
 
   // Barra inferior fija: deja espacio al final de la página para que no tape contenido.
   useEffect(() => {
@@ -259,76 +320,52 @@ export function TabBar({
     };
   }, []);
 
+  // Quien entra por la Entrega (y no es superadmin) ve Banda y Estudio apagados.
+  const soloEntrega = esEntrega && !esSuperadmin;
+  const banda = (encendida: boolean) => encendida && !soloEntrega;
+
+  const opcionesCanciones: Opcion[] = [
+    { href: "/canciones", label: "Canciones", vista: "canciones", encendida: mostrarCanciones, icono: <IconoCanciones /> },
+    { href: "/set-list", label: "Set List", vista: "setlist", encendida: mostrarSetlist, icono: <IconoSetlist /> },
+    { href: "/afinador", label: "Afinador", vista: "afinador", encendida: true, icono: <IconoAfinador /> },
+  ];
+  const opcionesBanda: Opcion[] = [
+    { href: "/presskit", label: "Presskit", vista: "presskit", encendida: banda(mostrarPresskit), icono: <IconoPresskit /> },
+    { href: "/stage-plot", label: "Rider Técnico", vista: "stage_plot", encendida: banda(mostrarStagePlot), icono: <IconoStagePlot /> },
+    { href: "/seteos", label: "Seteos", vista: "seteos", encendida: banda(mostrarSeteos), icono: <IconoSeteos /> },
+    { href: "/finanzas", label: "Finanzas", vista: "finanzas", encendida: banda(mostrarFinanzas), icono: <IconoFinanzas /> },
+  ];
+  const opcionesEstudio: Opcion[] = [
+    { href: "/lirico", label: "Lírico", vista: "lirico", encendida: true, icono: <IconoLirico /> },
+    { href: "/musical", label: "Musical", vista: "musical", encendida: true, icono: <IconoMusical /> },
+    { href: "/mezcla", label: "Mezcla", vista: "mezcla", encendida: true, icono: <IconoMezcla /> },
+  ];
+  const estudioApagado = soloEntrega || !mostrarCanciones;
+
   return (
     <>
-      {/* Configuración: solo en Calendario (la vista principal). En las demás vistas no hay nada arriba a la derecha. */}
+      {/* Configuración: solo en Calendario (la vista principal). */}
       {activa === "calendario" && (
         <div
           className="fixed z-20 transition-all duration-200"
-          style={{
-            top: 14,
-            right: 14,
-            opacity: oculto ? 0 : 1,
-            transform: oculto ? "translateY(-10px)" : "translateY(0)",
-            pointerEvents: oculto ? "none" : "auto",
-          }}
+          style={{ top: 14, right: 14, opacity: oculto ? 0 : 1, transform: oculto ? "translateY(-10px)" : "translateY(0)", pointerEvents: oculto ? "none" : "auto" }}
         >
           <ConfiguracionMenu userEmail={userEmail} esSuperadmin={esSuperadmin} />
         </div>
       )}
 
-      {/* Rediseño "Taller" (28/10/26): con solo 4 vistas el menú flotante pasa a
-          una barra fija abajo, siempre visible. */}
-      <nav
-        aria-label="Vistas"
-        className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-around px-2 pb-3 pt-2"
-        style={{ background: "oklch(0.99 0.006 85)", borderTop: "1px solid oklch(0.89 0.008 85)" }}
-      >
+      <nav aria-label="Vistas" className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-around px-2 pb-3 pt-2" style={{ background: "oklch(0.99 0.006 85)", borderTop: "1px solid oklch(0.89 0.008 85)" }}>
         <NavBoton href="/inicio" activo={activa === "calendario"} label="Calendario">
           <IconoCalendario />
         </NavBoton>
-        {mostrarCanciones && (
-          <NavBoton href="/canciones" activo={activa === "canciones"} label="Canciones">
-            <IconoCanciones />
+        <NavGrupo label="Canciones" icono={<IconoCanciones />} opciones={opcionesCanciones} activa={activa} apagado={!mostrarCanciones && !mostrarSetlist} />
+        <NavGrupo label="Banda" icono={<IconoBanda />} opciones={opcionesBanda} activa={activa} />
+        <NavGrupo label="Estudio" icono={<IconoEstudio />} opciones={opcionesEstudio} activa={activa} apagado={estudioApagado} />
+        {(esEntrega || esSuperadmin) && (
+          <NavBoton href="/entrega" activo={false} label="Entrega">
+            <IconoEntrega />
           </NavBoton>
         )}
-        {mostrarCanciones && (
-          <NavBoton href="/lirico" activo={activa === "lirico"} label="Lírico">
-            <IconoLirico />
-          </NavBoton>
-        )}
-        {mostrarCanciones && (
-          <NavBoton href="/musical" activo={activa === "musical"} label="Musical">
-            <IconoMusical />
-          </NavBoton>
-        )}
-        {mostrarCanciones && (
-          <NavBoton href="/mezcla" activo={activa === "mezcla"} label="Mezcla">
-            <IconoMezcla />
-          </NavBoton>
-        )}
-        {/* Vistas que esta persona no tiene prendidas: se ven apagadas (sin enlace) para mostrar que existen. */}
-        {mostrarSetlist ? (
-          <NavBoton href="/set-list" activo={activa === "setlist"} label="Set List">
-            <IconoSetlist />
-          </NavBoton>
-        ) : (
-          <NavBotonApagado label="Set List">
-            <IconoSetlist />
-          </NavBotonApagado>
-        )}
-        {mostrarPresskit ? (
-          <NavBoton href="/presskit" activo={activa === "presskit"} label="Presskit">
-            <IconoPresskit />
-          </NavBoton>
-        ) : (
-          <NavBotonApagado label="Presskit">
-            <IconoPresskit />
-          </NavBotonApagado>
-        )}
-        {/* Vistas apagadas (ver VISTAS_APAGADAS en lib/bloques.ts): Seteos,
-            Finanzas y Rider Técnico siguen en el código; para volver a
-            mostrarlas se agregan aquí con su NavBoton. */}
       </nav>
     </>
   );

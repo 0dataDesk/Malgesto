@@ -65,7 +65,7 @@ function bandaTieneBloque(m: Membresia, bloque: NombreBloque): boolean {
 // irrelevante para superadmin), bloquesVisibles null/vacío = sin
 // restricción (ve todo lo que la banda activa).
 export function bloqueVisible(m: Membresia, bloque: NombreBloque, superadmin: boolean): boolean {
-  if (VISTAS_APAGADAS.includes(bloque)) return false;
+  if (VISTAS_APAGADAS.includes(bloque) && !superadmin) return false;
   if (!bandaTieneBloque(m, bloque)) return false;
   if (superadmin) return true;
   if (!m.bloquesVisibles || m.bloquesVisibles.length === 0) return true;
