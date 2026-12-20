@@ -1,5 +1,5 @@
 import "server-only";
-import { GetObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { supabaseMalgesto } from "@/lib/supabase/malgesto";
@@ -84,4 +84,24 @@ export async function correoAutorizado(): Promise<string | null> {
   if (permitidos.includes(email)) return email;
   const { data } = await supabaseMalgesto().from("miembros_banda").select("id").eq("usuario_id", user!.id).eq("rol", "superadmin").eq("activo", true).limit(1);
   return data && data.length > 0 ? email : null;
+}
+
+// Si un archivo no está con el nombre exacto, lo busca en el bucket por nombre parecido
+// (ignora mayúsculas, acentos, espacios, guiones y extensión). Devuelve la llave real o null.
+const norm = (t: string) =>
+  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "");
+
+export async function llavesDelBucket(): Promise<string[]> {
+  try {
+    const salida = await cliente().send(new ListObjectsV2Command({ Bucket: process.env.R2_BUCKET!, MaxKeys: 200 }));
+    return (salida.Contents ?? []).map((o) => o.Key!).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+export function parecida(llave: string, existentes: string[]): string | null {
+  const ext = llave.split(".").pop()?.toLowerCase();
+  const n = norm(llave);
+  return existentes.find((k) => k.toLowerCase().endsWith(`.${ext}`) && norm(k) === n) ?? null;
 }

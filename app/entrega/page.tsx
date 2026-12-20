@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { correoAutorizado, firmar, existe, vencido, venceTexto, IMAGENES, DESCARGAS } from "@/lib/entrega";
+import { correoAutorizado, firmar, existe, llavesDelBucket, parecida, vencido, venceTexto, IMAGENES, DESCARGAS } from "@/lib/entrega";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, algunaBandaConBloque } from "@/lib/malgestoEventos";
 import { TabBar } from "@/components/shell/TabBar";
@@ -13,9 +13,15 @@ export default async function EntregaPage() {
   const email = await correoAutorizado();
   if (!email) return <BotonGoogle />;
 
-  // Cada imagen: URL firmada si existe en el bucket; si falta, se avisa con su nombre en vez de dejar un hueco vacío.
+  // Cada imagen: URL firmada si existe en el bucket (con el nombre exacto o uno muy parecido); si falta, se avisa con su nombre.
+  const pares = Object.entries(IMAGENES);
+  const presentes = await Promise.all(pares.map(([, llave]) => existe(llave)));
+  const existentes = presentes.some((x) => !x) ? await llavesDelBucket() : [];
   const entradas = await Promise.all(
-    Object.entries(IMAGENES).map(async ([k, llave]) => [k, { llave, url: (await existe(llave)) ? await firmar(llave, 900) : null }] as const),
+    pares.map(async ([k, llave], i) => {
+      const real = presentes[i] ? llave : parecida(llave, existentes);
+      return [k, { llave, url: real ? await firmar(real, 900) : null }] as const;
+    }),
   );
   const imagenes = Object.fromEntries(entradas) as Record<keyof typeof IMAGENES, { llave: string; url: string | null }>;
   const cerrado = vencido();
