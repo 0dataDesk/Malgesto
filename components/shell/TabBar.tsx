@@ -169,16 +169,6 @@ function IconoMezcla() {
   );
 }
 
-function IconoAfinador() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 17a8 8 0 0 1 16 0" />
-      <path d="M12 17l3-6" />
-      <path d="M12 6V4" />
-    </svg>
-  );
-}
-
 function IconoBanda() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -208,7 +198,7 @@ function IconoEntrega() {
   );
 }
 
-type Vista = "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "afinador" | "finanzas" | "stage_plot" | "presskit" | "entrega";
+type Vista = "calendario" | "canciones" | "lirico" | "musical" | "mezcla" | "setlist" | "seteos" | "finanzas" | "stage_plot" | "presskit" | "entrega";
 
 const TINTA = "oklch(0.5 0.044 262)";
 const ACTIVO = { background: "oklch(0.27 0.05 262)", color: "oklch(0.99 0.006 85)" } as const;
@@ -327,7 +317,6 @@ export function TabBar({
   const opcionesCanciones: Opcion[] = [
     { href: "/canciones", label: "Canciones", vista: "canciones", encendida: mostrarCanciones, icono: <IconoCanciones /> },
     { href: "/set-list", label: "Set List", vista: "setlist", encendida: mostrarSetlist, icono: <IconoSetlist /> },
-    { href: "/afinador", label: "Afinador", vista: "afinador", encendida: true, icono: <IconoAfinador /> },
   ];
   const opcionesBanda: Opcion[] = [
     { href: "/presskit", label: "Presskit", vista: "presskit", encendida: banda(mostrarPresskit), icono: <IconoPresskit /> },
@@ -342,6 +331,21 @@ export function TabBar({
   ];
   const estudioApagado = soloEntrega || !mostrarCanciones;
 
+  // Quien entra por la Entrega ve: Entrega, Canciones, Calendario, Banda y Estudio. Los demás: Calendario, Canciones, Banda, Estudio (y Entrega si es superadmin).
+  const calendario = (
+    <NavBoton key="calendario" href="/inicio" activo={activa === "calendario"} label="Calendario">
+      <IconoCalendario />
+    </NavBoton>
+  );
+  const canciones = <NavGrupo key="canciones" label="Canciones" icono={<IconoCanciones />} opciones={opcionesCanciones} activa={activa} apagado={!mostrarCanciones && !mostrarSetlist} />;
+  const bandaGrupo = <NavGrupo key="banda" label="Banda" icono={<IconoBanda />} opciones={opcionesBanda} activa={activa} />;
+  const estudioGrupo = <NavGrupo key="estudio" label="Estudio" icono={<IconoEstudio />} opciones={opcionesEstudio} activa={activa} apagado={estudioApagado} />;
+  const entrega = (
+    <NavBoton key="entrega" href="/entrega" activo={activa === "entrega"} label="Entrega">
+      <IconoEntrega />
+    </NavBoton>
+  );
+
   return (
     <>
       {/* Configuración: solo en Calendario (la vista principal). */}
@@ -355,17 +359,12 @@ export function TabBar({
       )}
 
       <nav aria-label="Vistas" className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-around px-2 pb-3 pt-2" style={{ background: "oklch(0.99 0.006 85)", borderTop: "1px solid oklch(0.89 0.008 85)" }}>
-        <NavBoton href="/inicio" activo={activa === "calendario"} label="Calendario">
-          <IconoCalendario />
-        </NavBoton>
-        <NavGrupo label="Canciones" icono={<IconoCanciones />} opciones={opcionesCanciones} activa={activa} apagado={!mostrarCanciones && !mostrarSetlist} />
-        <NavGrupo label="Banda" icono={<IconoBanda />} opciones={opcionesBanda} activa={activa} />
-        <NavGrupo label="Estudio" icono={<IconoEstudio />} opciones={opcionesEstudio} activa={activa} apagado={estudioApagado} />
-        {(esEntrega || esSuperadmin) && (
-          <NavBoton href="/entrega" activo={activa === "entrega"} label="Entrega">
-            <IconoEntrega />
-          </NavBoton>
-        )}
+        {soloEntrega && entrega}
+        {soloEntrega ? canciones : calendario}
+        {soloEntrega ? calendario : canciones}
+        {bandaGrupo}
+        {estudioGrupo}
+        {!soloEntrega && esSuperadmin && entrega}
       </nav>
     </>
   );

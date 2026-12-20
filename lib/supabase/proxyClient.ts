@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseMalgesto } from "@/lib/supabase/malgesto";
+import { esCorreoEntrega } from "@/lib/entregaAcceso";
 
 // Refresca la sesión de auth en cada request a una ruta del shell y protege
 // /inicio, /canciones, /set-list, /seteos, /stage-plot y /gestion (ver
@@ -47,7 +48,6 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/canciones") ||
     request.nextUrl.pathname.startsWith("/set-list") ||
     request.nextUrl.pathname.startsWith("/seteos") ||
-    request.nextUrl.pathname.startsWith("/afinador") ||
     request.nextUrl.pathname.startsWith("/gestion") ||
     request.nextUrl.pathname.startsWith("/stage-plot");
 
@@ -62,7 +62,8 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && rutaAppShell) {
+  // Quien entra por la Entrega (correos de ENTREGA_EMAIL) no pasa por la pregunta de la fecha de nacimiento.
+  if (user && rutaAppShell && !esCorreoEntrega(user.email as string | undefined)) {
     const admin = supabaseMalgesto();
     const { data: persona } = await admin
       .from("personas")

@@ -54,3 +54,21 @@ export async function obtenerCumpleanosDeMisBandas(bandaIds: string[], esSuperad
   }
   return resultado;
 }
+
+// Quien entra solo por la Entrega (ENTREGA_EMAIL, sin ser superadmin) ve en su Calendario únicamente estos cumpleaños,
+// sin importar con quién comparta banda, y sin revelar las demás bandas de esas personas.
+const CUMPLES_INVITADO = ["yelo", "aram"];
+
+export async function obtenerCumpleanosParaInvitado(misBandas: { bandaId: string; bandaNombre: string }[]): Promise<PersonaConCumple[]> {
+  if (misBandas.length === 0) return [];
+  const { data } = await supabaseMalgesto().from("personas").select("usuario_id, nombre_mostrar, fecha_nacimiento");
+  return (data ?? [])
+    .filter((p) => p.fecha_nacimiento && CUMPLES_INVITADO.includes((p.nombre_mostrar ?? "").trim().toLowerCase()))
+    .map((p) => ({
+      usuarioId: p.usuario_id,
+      nombre: p.nombre_mostrar as string,
+      fechaNacimiento: p.fecha_nacimiento as string,
+      bandaIds: misBandas.map((b) => b.bandaId),
+      bandaNombre: misBandas.map((b) => b.bandaNombre).join(", "),
+    }));
+}
