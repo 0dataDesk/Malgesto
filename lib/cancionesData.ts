@@ -115,42 +115,6 @@ function urlPublicaAudio(admin: ReturnType<typeof supabaseMalgesto>, path: strin
   return admin.storage.from(BUCKET_AUDIO).getPublicUrl(path).data.publicUrl;
 }
 
-// ---- Perfil del músico (Fase 1 §5) --------------------------------------
-// La vista horizontal prioriza distinto según el perfil de quien mira, en
-// esa banda, para esa canción:
-//  - "ambos": armonía + canta -> letra y acorde con el mismo protagonismo.
-//  - "ritmo": solo percusión -> estructura/ritmo al centro, letra y armonía
-//    de apoyo chico.
-//  - "voz": solo voz -> letra grande y protagonista, armonía de apoyo chico.
-//  - "armonia": armonía sin cantar -> acordes protagonistas, letra de apoyo.
-// El dato ya existe en Integrantes: la plaza de instrumento (batería =
-// percusión; el resto = armonía) y miembros_banda.voz.
-export type PrioridadMusico = "ambos" | "ritmo" | "voz" | "armonia";
-
-export async function obtenerPrioridadMusico(usuarioId: string, bandaId: string): Promise<PrioridadMusico> {
-  const admin = supabaseMalgesto();
-  const [{ data: miembro }, { data: plazas }] = await Promise.all([
-    admin.from("miembros_banda").select("voz").eq("usuario_id", usuarioId).eq("banda_id", bandaId).maybeSingle(),
-    admin.from("persona_plazas").select("plazas(instrumento, banda_id)").eq("persona_id", usuarioId),
-  ]);
-
-  const canta = miembro?.voz === "principal" || miembro?.voz === "coro";
-  const instrumentos = (plazas ?? [])
-    .map((p) => p.plazas as unknown as { instrumento: string; banda_id: string } | null)
-    .filter((p): p is { instrumento: string; banda_id: string } => !!p && p.banda_id === bandaId)
-    .map((p) => p.instrumento);
-
-  const tocaPercusion = instrumentos.includes("bateria");
-  const tocaArmonia = instrumentos.some((i) => i !== "bateria");
-
-  if (tocaPercusion && !tocaArmonia && !canta) return "ritmo";
-  if (canta && !tocaArmonia) return "voz";
-  if (tocaArmonia && canta) return "ambos";
-  if (tocaArmonia) return "armonia";
-  // Sin instrumento ni voz asignados: se muestra todo parejo.
-  return "ambos";
-}
-
 // ---- Lectura ---------------------------------------------------------------
 
 type SeccionListaRow = {
@@ -634,12 +598,6 @@ export async function actualizarFicha(cancionId: string, f: FichaInput) {
 export async function guardarTiempos(cancionId: string, tiemposMs: [number, number][] | null) {
   const admin = supabaseMalgesto();
   const { error } = await admin.from("canciones").update({ tiempos_ms: tiemposMs }).eq("id", cancionId);
-  if (error) throw new Error(error.message);
-}
-
-export async function actualizarEstadoBorrador(cancionId: string, esBorrador: boolean) {
-  const admin = supabaseMalgesto();
-  const { error } = await admin.from("canciones").update({ es_borrador: esBorrador }).eq("id", cancionId);
   if (error) throw new Error(error.message);
 }
 

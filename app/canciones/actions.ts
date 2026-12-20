@@ -8,7 +8,6 @@ import {
   crearCancion,
   actualizarCancion,
   eliminarCancion,
-  actualizarEstadoBorrador,
   actualizarFicha,
   type FichaInput,
   guardarTiempos,
@@ -58,17 +57,6 @@ export async function guardarTiemposAction(cancionId: string, bandaId: string, t
   if (tiemposMs && (!Array.isArray(tiemposMs) || tiemposMs.length > 500 || anclasValidas(tiemposMs).length !== tiemposMs.length)) throw new Error("Tiempos inválidos.");
   await guardarTiempos(cancionId, tiemposMs);
   revalidatePath(`/canciones/${cancionId}`);
-}
-
-// Brief "Fase 3: nueva vista de Canción" (Fase 1 §1 y §6): pasar de borrador
-// a lista (o volver a borrador para corregir). Redirige al detalle, que ya
-// enruta al modo correcto según es_borrador.
-export async function actualizarEstadoBorradorAction(cancionId: string, bandaId: string, esBorrador: boolean) {
-  await requerirAccesoBloque(bandaId, "canciones");
-  await actualizarEstadoBorrador(cancionId, esBorrador);
-  revalidatePath("/canciones");
-  revalidatePath(`/canciones/${cancionId}`);
-  redirect(`/canciones/${cancionId}`);
 }
 
 // Brief "Fase 3: nueva vista de Canción" (Fase 1 §4): audio de referencia

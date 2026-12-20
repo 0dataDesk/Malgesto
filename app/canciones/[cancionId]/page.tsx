@@ -2,10 +2,9 @@ import { redirect, notFound } from "next/navigation";
 import { supabaseServerAuth } from "@/lib/supabase/serverClient";
 import { obtenerMembresias, esSuperadminDeMembresias, bloqueVisible } from "@/lib/malgestoEventos";
 import { puedeVerBorradores } from "@/lib/bloques";
-import { obtenerCancionCompleta, obtenerCanciones, obtenerPrioridadMusico } from "@/lib/cancionesData";
+import { obtenerCancionCompleta, obtenerCanciones } from "@/lib/cancionesData";
 import { obtenerSetlistCompleto } from "@/lib/setlistsData";
 import { obtenerSeteosParaCancion } from "@/lib/dispositivosData";
-import { VistaFinal } from "@/components/canciones/VistaFinal";
 import { VistaEstudio } from "@/components/canciones/VistaEstudio";
 
 export default async function CancionPage({
@@ -13,10 +12,10 @@ export default async function CancionPage({
   searchParams,
 }: {
   params: Promise<{ cancionId: string }>;
-  searchParams: Promise<{ setlist?: string; vista?: string }>;
+  searchParams: Promise<{ setlist?: string }>;
 }) {
   const { cancionId } = await params;
-  const { setlist: setlistId, vista } = await searchParams;
+  const { setlist: setlistId } = await searchParams;
   const supabase = await supabaseServerAuth();
   const {
     data: { user },
@@ -38,31 +37,12 @@ export default async function CancionPage({
 
   const puedeEscribir = membresia.rol === "administrador" || membresia.rol === "superadmin";
 
-  // Brief "Fase 3: nueva vista de Canción" (Fase 1 §1):
-  //  - Un borrador solo lo ven admins + integrantes con "Ver borradores".
-  //  - Modo de vista según es_borrador: borrador = edición vertical (para
-  //    quien puede escribir, es el editor); no-borrador = lista horizontal,
-  //    no editable.
+  // Un borrador solo lo ven admins + integrantes con "Ver borradores".
   if (cancion.esBorrador && !puedeVerBorradores(membresia, superadmin)) notFound();
 
-  // Vista de Canción única: el modo Estudio es la vista de TODAS las bandas
-  // (antes solo la usaba "Malgesto"). La vista de escenario (VistaFinal) queda
-  // únicamente para quien llega desde un Set List (?setlist=) o la pide con
-  // ?vista=escenario, mientras se decide si se retira (navegación del set list).
-  const usarEstudio = vista === "estudio" || (vista !== "escenario" && !setlistId);
-  if (usarEstudio) {
-    return (
-      <VistaEstudio
-        cancion={cancion}
-        volverHref={`/canciones?banda=${cancion.bandaId}`}
-        puedeEditar={puedeEscribir}
-        bandaNombre={membresia.bandaNombre}
-      />
-    );
-  }
-
-  if (cancion.esBorrador && puedeEscribir) redirect(`/canciones/${cancionId}/editar`);
-
+  // Vista de Canción única (modo Estudio) para todas las bandas. Anterior /
+  // siguiente siguen el orden del Set List si se llegó desde uno (?setlist=),
+  // y si no, el de la lista de canciones de la banda.
   const seteosVisible = bloqueVisible(membresia, "seteos", superadmin);
 
   let prevId: string | null = null;
@@ -90,22 +70,18 @@ export default async function CancionPage({
     nextId = indice >= 0 && indice < listas.length - 1 ? listas[indice + 1].id : null;
   }
 
-  const [seteosContexto, prioridad] = await Promise.all([
-    seteosVisible ? obtenerSeteosParaCancion(cancion.bandaId, cancionId) : Promise.resolve([]),
-    obtenerPrioridadMusico(user.id, cancion.bandaId),
-  ]);
+  const seteosContexto = seteosVisible ? await obtenerSeteosParaCancion(cancion.bandaId, cancionId) : [];
 
   return (
-    <VistaFinal
+    <VistaEstudio
       cancion={cancion}
+      volverHref={setlistValido ? `/set-list/${setlistValido.id}/vivo` : `/canciones?banda=${cancion.bandaId}`}
+      puedeEditar={puedeEscribir}
+      bandaNombre={membresia.bandaNombre}
       prevId={prevId}
       nextId={nextId}
       setlist={setlistValido}
       seteosContexto={seteosContexto}
-      modo={cancion.esBorrador ? "vertical" : "horizontal"}
-      prioridad={prioridad}
-      soloLectura={cancion.esBorrador}
-      puedeEditar={puedeEscribir}
     />
   );
 }

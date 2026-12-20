@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CancionCompleta } from "@/lib/cancionesData";
+import type { SeteoEnContexto } from "@/lib/dispositivosData";
 import { NOTAS, gradoDeNota, simboloAcorde, colorRaizAcorde, colorContrasteTexto, tonosDelAcorde, type Calidad, type Nota } from "@/lib/cancionTeoria";
 import { formatoMMSS } from "@/lib/duracion";
 import { FichaEditor } from "./FichaEditor";
@@ -384,12 +385,23 @@ export function VistaEstudio({
   volverHref,
   puedeEditar,
   bandaNombre,
+  prevId = null,
+  nextId = null,
+  setlist = null,
+  seteosContexto = [],
 }: {
   cancion: CancionCompleta;
   volverHref: string;
   puedeEditar: boolean;
   bandaNombre: string;
+  // Navegación: el orden del Set List (si se llegó desde uno) o el de la lista de canciones de la banda.
+  prevId?: string | null;
+  nextId?: string | null;
+  setlist?: { id: string; nombre: string } | null;
+  // Seteos de pedales y amplis de la banda para esta canción.
+  seteosContexto?: SeteoEnContexto[];
 }) {
+  const [verSeteos, setVerSeteos] = useState(false);
   const [semi, setSemi] = useState(0);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [panelMedida, setPanelMedida] = useState({ w: 0, h: 0 });
@@ -920,6 +932,31 @@ export function VistaEstudio({
         </section>
         </div>
       </header>
+
+      {/* Anterior / siguiente (en el orden del Set List o de la lista) y seteos de pedales */}
+      {(prevId || nextId || setlist || seteosContexto.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2 px-5 pb-1 pt-1">
+          {prevId ? <Link href={`/canciones/${prevId}${setlist ? `?setlist=${setlist.id}` : ""}`} style={boton} aria-label="Canción anterior">‹ Anterior</Link> : null}
+          {nextId ? <Link href={`/canciones/${nextId}${setlist ? `?setlist=${setlist.id}` : ""}`} style={boton} aria-label="Canción siguiente">Siguiente ›</Link> : null}
+          {setlist && <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", color: MUTED }}>Set list · {setlist.nombre}</span>}
+          {seteosContexto.length > 0 && (
+            <button type="button" style={{ ...boton, background: verSeteos ? INK : CARD, color: verSeteos ? BG : INK }} onClick={() => setVerSeteos((v) => !v)}>Seteos</button>
+          )}
+        </div>
+      )}
+      {verSeteos && seteosContexto.length > 0 && (
+        <div className="flex flex-wrap gap-2 px-5 pb-1.5">
+          {seteosContexto.map((x) => (
+            <div key={x.seteo.id} style={{ borderRadius: 10, border: `1px solid ${LINE}`, background: CARD, padding: "6px 9px", fontFamily: MONO, fontSize: 10, color: MUTED }}>
+              <span style={{ fontWeight: 700, color: INK }}>{x.usuarioNombre} · {x.dispositivo.nombre}</span>
+              {" — "}
+              {Object.entries(x.seteo.valores).map(([k, v]) => `${k}:${v}`).join(" · ")}
+              {" "}
+              <span style={{ color: x.etiqueta === "Vinculado" ? CORAL : MUTED }}>[{x.etiqueta}]</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Recorrido de la canción (el mismo modelo del editor): cada parte con su fondo, sus acordes por color y una barra que crece */}
       <div className="px-5 pb-1.5 pt-2">
