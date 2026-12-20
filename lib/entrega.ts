@@ -39,14 +39,14 @@ export async function firmar(llave: string, segundos: number, descarga?: string)
 
 // Solo el correo de ENTREGA_EMAIL (y los superadmin, para probar) puede ver la entrega.
 export async function correoAutorizado(): Promise<string | null> {
-  const permitido = process.env.ENTREGA_EMAIL?.trim().toLowerCase();
+  const permitidos = (process.env.ENTREGA_EMAIL ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   const supabase = await supabaseServerAuth();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   const email = user?.email?.trim().toLowerCase();
   if (!email) return null;
-  if (permitido && email === permitido) return email;
+  if (permitidos.includes(email)) return email;
   // Giorgio (superadmin de la app) también puede entrar, para probar.
   const { data } = await supabaseMalgesto().from("miembros_banda").select("id").eq("usuario_id", user!.id).eq("rol", "superadmin").eq("activo", true).limit(1);
   return data && data.length > 0 ? email : null;
